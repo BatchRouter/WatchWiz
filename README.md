@@ -1,15 +1,34 @@
-# WatchWiz
+<h1 align="center"><img src="docs/assets/watchwiz.svg" width="48" height="48" alt=""><br>WatchWiz</h1>
 
 Stream live filesystem changes from files and directories on Windows, Linux, and macOS. WatchWiz is an open-source Wiz tool from [BatchRouter](https://batchrouter.com). See the [product guide](https://batchrouter.github.io/DocWiz/watchwiz/) or browse the [source](https://github.com/BatchRouter/WatchWiz).
 
+[Product site](https://batchrouter.github.io/WatchWiz/) · [Release downloads](https://github.com/BatchRouter/WatchWiz/releases)
+
 ## Install
 
-With stable Rust 1.91 or later, install the development build with Cargo from PowerShell, Bash, or Zsh. Cargo installs the executable in its bin directory, usually `%USERPROFILE%\.cargo\bin` on Windows and `~/.cargo/bin` on Linux and macOS.
+The installers download the v0.1.0 portable package and verify its SHA-256 checksum. Use the [release page](https://github.com/BatchRouter/WatchWiz/releases/tag/v0.1.0) for release notes and packaged assets.
+
+**Windows x64, 64-bit PowerShell**
+
+```powershell
+Invoke-WebRequest https://batchrouter.github.io/WatchWiz/install.ps1 -OutFile install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.1.0
+& "$env:LOCALAPPDATA\WatchWiz\watchwiz.exe" --version
+```
+
+**macOS Intel or Apple Silicon and Linux x64, POSIX shell and curl**
 
 ```sh
-cargo install --locked --git https://github.com/BatchRouter/WatchWiz --branch dev
-watchwiz --version
+curl -fsSLo install.sh https://batchrouter.github.io/WatchWiz/install.sh
+sh ./install.sh v0.1.0
+"${XDG_BIN_HOME:-$HOME/.local/bin}/watchwiz" --version
 ```
+
+Add `%LOCALAPPDATA%\WatchWiz` on Windows or `${XDG_BIN_HOME:-$HOME/.local/bin}` on macOS and Linux to `PATH` to run `watchwiz` by name. With Rust installed, run `cargo install --locked --path .` from a checkout to install into Cargo's binary directory.
+
+**Portable downloads**
+
+[Windows x64 ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-x86_64-pc-windows-msvc.zip) · [macOS Intel tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-x86_64-apple-darwin.tar.gz) · [macOS Apple Silicon tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-aarch64-apple-darwin.tar.gz) · [Linux x64 tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz) · [SHA256SUMS](https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/SHA256SUMS)
 
 ## Quick start
 
@@ -69,7 +88,7 @@ python bench/latency.py target/release/watchwiz.exe
 
 ## Build from source
 
-Install the Rust toolchain for your platform, including the MSVC C++ build tools on Windows or a native linker on Linux and macOS.
+Use Rust 1.91 or later with the MSVC C++ build tools on Windows or a native linker on Linux and macOS.
 
 ```sh
 cargo build --locked --release
