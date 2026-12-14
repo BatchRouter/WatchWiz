@@ -28,6 +28,20 @@ function Receive-ReleaseFile([string] $Url, [string] $Path) {
     }
 }
 
+function Get-ArchiveDigest([string] $Path) {
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        $sha256 = [Security.Cryptography.SHA256]::Create()
+        try {
+            [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '')
+        } finally {
+            $sha256.Dispose()
+        }
+    } finally {
+        $stream.Dispose()
+    }
+}
+
 New-Item -ItemType Directory -Path $scratch | Out-Null
 try {
     $checksums = Join-Path $scratch 'SHA256SUMS'
@@ -40,11 +54,12 @@ try {
     $digest = $Matches[1]
     $download = Join-Path $scratch $archive
     Receive-ReleaseFile "$release/$archive" $download
-    if ((Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash -ne $digest) {
+    if ((Get-ArchiveDigest $download) -ne $digest) {
         throw "Checksum mismatch for $archive."
     }
 
-    Expand-Archive -LiteralPath $download -DestinationPath $scratch
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($download, $scratch)
     $binary = Join-Path $scratch 'watchwiz.exe'
     $reported = & $binary --version
     if ($LASTEXITCODE -ne 0 -or $reported -cne "watchwiz $version") {
