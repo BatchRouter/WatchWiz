@@ -1,0 +1,73 @@
+# WatchWiz
+
+Stream live filesystem changes from files and directories on Windows, Linux, and macOS. WatchWiz is an open-source Wiz tool from [BatchRouter](https://batchrouter.com). See the [product guide](https://batchrouter.github.io/DocWiz/watchwiz/) or browse the [source](https://github.com/BatchRouter/WatchWiz).
+
+## Install
+
+With stable Rust 1.91 or later, install the development build with Cargo from PowerShell, Bash, or Zsh. Cargo installs the executable in its bin directory, usually `%USERPROFILE%\.cargo\bin` on Windows and `~/.cargo/bin` on Linux and macOS.
+
+```sh
+cargo install --locked --git https://github.com/BatchRouter/WatchWiz --branch dev
+watchwiz --version
+```
+
+## Quick start
+
+Watch the current directory and save or rename a file in a second terminal or editor. Press Ctrl+C to stop.
+
+```sh
+watchwiz .
+```
+
+For automation, collect up to 10 creation or modification events in the next 15 seconds. The command accepts multiple paths, including individual files. It exits successfully when either bound is reached.
+
+```sh
+watchwiz --json --kind create --kind modify --max-events 10 --timeout-ms 15000 .
+```
+
+Stream Rust source changes under an existing `src` directory and omit a `generated` subdirectory. Quote globs so WatchWiz can match them against changes after startup.
+
+```sh
+watchwiz --include '**/*.rs' --exclude 'generated/**' ./src
+```
+
+## Features
+
+- Watch files or directories with the operating system's native backend. Directory watches are recursive by default. Use `--no-recursive` to watch only each directory and its direct entries. An individual file watch survives removal and recreation under the same name while its parent directory stays available.
+- Filter by `--kind` (`create`, `modify`, `remove`, `rename`, `other`) and repeatable `--include` and `--exclude` globs. Globs use `/` as the separator and match paths relative to each watched directory. The root directory itself matches `.` and an individual file matches its basename. At least one included path admits an event. Excluded and out-of-scope paths are omitted. On a paired rename an included endpoint can admit the other in-scope, non-excluded endpoint.
+- Tune duplicate suppression with `--debounce-ms`. The first matching event is emitted immediately. Repeats with the same kind and paths are suppressed for the next 100 ms by default. Set it to `0` to keep duplicate records. Reads and access-only events are ignored.
+- Get human-readable lines by default or newline-delimited JSON with `--json`. Use `--max-events` to count emitted lines after filtering and `--timeout-ms` to bound the time after setup. Standard error carries the readiness line and diagnostics. A missing input path, invalid glob, watcher error, or reported lost events exits with an error.
+- Use `--poll` on mounts where notifications are unreliable, such as some network filesystems and Windows-hosted mounts inside WSL. WatchWiz also falls back to polling if native startup fails. Adjust the polling interval with `--poll-interval-ms` (250 ms by default). Polling compares snapshots, so it can miss changes that are undone between scans or that preserve the observed metadata. Lower intervals increase filesystem I/O.
+
+Each JSON event has `kind`, an array of absolute `paths`, and `observed_at_ms`, the milliseconds since the Unix epoch when the backend delivered the event. When the backend identifies both rename endpoints, the source comes first. If only one known endpoint is included, the event also has `rename_side` equal to `from` or `to`. Operating systems can deliver one endpoint at a time or omit the direction. Polling generally shows a rename as a create and a remove.
+
+```json
+{"kind":"create","paths":["/home/sam/project/src/main.rs"],"observed_at_ms":1797282000123}
+```
+
+Paths are shown using the platform's absolute spelling. Windows paths can have a verbatim prefix, and names containing characters outside Unicode use replacement characters in the text output. Editors that replace files on save can generate several events. WatchWiz follows events from the current watch and does not provide an inventory or persistent history.
+
+## Research and benchmarks
+
+The [latency harness](bench/latency.py) compares the time from the test process initiating a file create to reading its matching JSON line, using a local disposable directory and matching filenames. The measurement includes the write, backend delivery, WatchWiz processing, output flushing, and pipe read.
+
+## Build from source
+
+Install the Rust toolchain for your platform, including the MSVC C++ build tools on Windows or a native linker on Linux and macOS.
+
+```sh
+cargo build --locked --release
+cargo fmt --all --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+```
+
+The integration tests launch the compiled CLI and modify temporary directories and files. See `watchwiz --help` for the full option list.
+
+## The Wiz family
+
+Use WatchWiz for live change events and [SearchWiz](https://github.com/BatchRouter/SearchWiz) for indexed file lookup. Explore the suite in [StartWiz](https://batchrouter.github.io/StartWiz/) and its shared workspace in [CoreWiz](https://github.com/BatchRouter/CoreWiz).
+
+## License
+
+WatchWiz is licensed under the [Apache License 2.0](LICENSE).

@@ -1,0 +1,167 @@
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{self, TrySendError};
+use std::time::{Duration, Instant, SystemTime};
+
+use anyhow::{Context, Result, ensure};
+use notify::event::EventKindMask;
+use notify::{Config, Event, PollWatcher, RecommendedWatcher, RecursiveMode, Watcher};
+
+pub struct Root {
+    path: PathBuf,
+    directory: bool,
+}
+
+impl Root {
+    pub fn resolve(path: &Path) -> Result<Self> {
+        let absolute = path
+            .canonicalize()
+            .with_context(|| format!("cannot resolve watch path {}", path.display()))?;
+        let metadata = absolute
+            .metadata()
+            .with_context(|| format!("cannot inspect watch path {}", path.display()))?;
+        ensure!(
+            metadata.is_dir() || metadata.is_file(),
+            "watch path {} must be a regular file or directory",
+            path.display()
+        );
+        Ok(Self {
+            path: absolute,
+            directory: metadata.is_dir(),
+        })
+    }
+
+    pub fn relative<'a>(&'a self, path: &'a Path, recursive: bool) -> Option<&'a Path> {
+        if !self.directory {
+            return (self.path == path)
+                .then(|| self.path.file_name().map(Path::new))
+                .flatten();
+        }
+
+        let relative = path.strip_prefix(&self.path).ok()?;
+        if relative.as_os_str().is_empty() {
+            return Some(Path::new("."));
+        }
+        (recursive || relative.components().count() == 1).then_some(relative)
+    }
+}
+
+fn watch_paths(roots: &[Root], recursive: bool) -> BTreeMap<&Path, RecursiveMode> {
+    let mut paths = BTreeMap::new();
+    for root in roots {
+        let (path, mode) = if root.directory {
+            let mode = if recursive {
+                RecursiveMode::Recursive
+            } else {
+                RecursiveMode::NonRecursive
+            };
+            (root.path.as_path(), mode)
+        } else {
+            // Watch the containing directory so atomic replacement and recreation of a
+            // watched file keep generating events. The output filter selects the file.
+            (
+                root.path.parent().expect("a regular file has a parent"),
+                RecursiveMode::NonRecursive,
+            )
+        };
+        let covered = path.ancestors().skip(1).any(|ancestor| {
+            roots
+                .iter()
+                .any(|root| recursive && root.directory && root.path == ancestor)
+        });
+        if !covered {
+            paths
+                .entry(path)
+                .and_modify(|previous| {
+                    if mode == RecursiveMode::Recursive {
+                        *previous = mode;
+                    }
+                })
+                .or_insert(mode);
+        }
+    }
+    paths
+}
+
+const QUEUE_SIZE: usize = 8_192;
+
+pub struct Observation {
+    pub event: Event,
+    pub instant: Instant,
+    pub time: SystemTime,
+}
+
+pub struct Watch {
+    // Keep the backend alive until the stream ends.
+    _watcher: Box<dyn Watcher>,
+    pub events: mpsc::Receiver<notify::Result<Observation>>,
+    overflow: Arc<AtomicBool>,
+    pub backend: &'static str,
+}
+
+impl Watch {
+    pub fn start(roots: &[Root], recursive: bool, poll: bool, interval: Duration) -> Result<Self> {
+        let paths = watch_paths(roots, recursive);
+        let config = Config::default()
+            .with_follow_symlinks(false)
+            .with_event_kinds(EventKindMask::ALL & !EventKindMask::ALL_ACCESS)
+            .with_poll_interval(interval);
+        if !poll {
+            match Self::install::<RecommendedWatcher>(&paths, config.clone(), "native") {
+                Ok(watch) => return Ok(watch),
+                Err(error) => {
+                    eprintln!(
+                        "watchwiz: using polling because native watch is unavailable ({error:#})"
+                    );
+                }
+            }
+        }
+        Self::install::<PollWatcher>(&paths, config, "polling")
+    }
+
+    fn install<W: Watcher + 'static>(
+        paths: &BTreeMap<&Path, RecursiveMode>,
+        config: Config,
+        backend: &'static str,
+    ) -> Result<Self> {
+        let (send, events) = mpsc::sync_channel(QUEUE_SIZE);
+        let overflow = Arc::new(AtomicBool::new(false));
+        let producer_overflow = overflow.clone();
+        let mut watcher = W::new(
+            move |event: notify::Result<Event>| {
+                let message = event.map(|event| Observation {
+                    event,
+                    instant: Instant::now(),
+                    time: SystemTime::now(),
+                });
+                if matches!(send.try_send(message), Err(TrySendError::Full(_))) {
+                    producer_overflow.store(true, Ordering::Relaxed);
+                }
+            },
+            config,
+        )
+        .with_context(|| format!("cannot start {backend} watcher"))?;
+
+        for (&path, &mode) in paths {
+            watcher
+                .watch(path, mode)
+                .with_context(|| format!("cannot use {backend} watch on {}", path.display()))?;
+        }
+        Ok(Self {
+            _watcher: Box::new(watcher),
+            events,
+            overflow,
+            backend,
+        })
+    }
+
+    pub fn check_overflow(&self) -> Result<()> {
+        ensure!(
+            !self.overflow.load(Ordering::Relaxed),
+            "event queue overflowed and may have missed changes"
+        );
+        Ok(())
+    }
+}
