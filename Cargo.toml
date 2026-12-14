@@ -6,7 +6,7 @@ rust-version = "1.91"
 description = "Stream live filesystem changes from files and directories."
 license = "Apache-2.0"
 repository = "https://github.com/BatchRouter/WatchWiz"
-homepage = "https://batchrouter.github.io/DocWiz/watchwiz/"
+homepage = "https://batchrouter.github.io/WatchWiz/"
 readme = "README.md"
 
 [workspace]
