@@ -51,6 +51,22 @@ Paths are shown using the platform's absolute spelling. Windows paths can have a
 
 The [latency harness](bench/latency.py) compares the time from the test process initiating a file create to reading its matching JSON line, using a local disposable directory and matching filenames. The measurement includes the write, backend delivery, WatchWiz processing, output flushing, and pipe read.
 
+One Windows 11 run used an AMD Ryzen 5 3600, an NTFS temporary directory containing 200 synthetic files, and the optimized WatchWiz 0.1.0 binary. Each backend saw 30 timed creates and emitted the expected records. The poll interval was 250 ms. These are measurements from this small local workload. [Raw observations](bench/windows-ntfs.json)
+
+| Backend | Median | 95th percentile | Maximum |
+| --- | ---: | ---: | ---: |
+| Native | 1.52 ms | 53.28 ms | 56.10 ms |
+| Polling | 107.67 ms | 262.73 ms | 272.17 ms |
+
+![WatchWiz create-to-JSON latency on a logarithmic millisecond axis. Native median 1.52 ms, p95 53.28 ms. Polling median 107.67 ms, p95 262.73 ms.](bench/windows-ntfs.png)
+
+Reproduce the Windows run with Python 3 and the optimized binary.
+
+```powershell
+cargo build --locked --release
+python bench/latency.py target/release/watchwiz.exe
+```
+
 ## Build from source
 
 Install the Rust toolchain for your platform, including the MSVC C++ build tools on Windows or a native linker on Linux and macOS.
