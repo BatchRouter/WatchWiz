@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="assets/watchwiz.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/product.css">
+  <!-- wiz:assets -->
+  <link rel="stylesheet" href="./assets/wiz-shell.css">
+  <!-- /wiz:assets -->
+  <!-- wiz:seo -->
+  <title>WatchWiz | Watch Filesystem Changes</title>
+  <meta name="description" content="Observe filtered file and folder events with native notifications or polling and print events as text or JSON lines.">
+  <link rel="canonical" href="https://batchrouter.github.io/WatchWiz/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WatchWiz">
+  <meta property="og:title" content="WatchWiz | Watch Filesystem Changes">
+  <meta property="og:description" content="Observe filtered file and folder events with native notifications or polling and print events as text or JSON lines.">
+  <meta property="og:url" content="https://batchrouter.github.io/WatchWiz/">
+  <meta property="og:image" content="https://batchrouter.github.io/WatchWiz/assets/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="WatchWiz reports filesystem events from local paths.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WatchWiz | Watch Filesystem Changes">
+  <meta name="twitter:description" content="Observe filtered file and folder events with native notifications or polling and print events as text or JSON lines.">
+  <meta name="twitter:image" content="https://batchrouter.github.io/WatchWiz/assets/social-card.png">
+  <meta name="twitter:image:alt" content="WatchWiz reports filesystem events from local paths.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "url": "https://batchrouter.github.io/WatchWiz/",
+    "description": "Observe filtered file and folder events with native notifications or polling and print events as text or JSON lines.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "BatchRouter",
+      "url": "https://batchrouter.com/"
+    },
+    "name": "WatchWiz",
+    "image": "https://batchrouter.github.io/WatchWiz/assets/social-card.png",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": 0
+    }
+  }
+  </script>
+  <!-- /wiz:seo -->
+</head>
+<body data-wiz-product="watchwiz">
+<!-- wiz:header -->
+<header class="wiz-chrome wiz-header" data-wiz-product="watchwiz">
+  <a class="wiz-skip" href="#main">Skip to content</a>
+  <nav class="wiz-frame wiz-nav" aria-label="Main navigation">
+    <a class="wiz-brand" href="./">
+      <img src="./assets/watchwiz.svg" width="32" height="32" alt="">
+      <span>WatchWiz</span>
+    </a>
+    <div class="wiz-nav-links">
+      <a href="https://batchrouter.github.io/StartWiz/#downloads">Wiz tools</a>
+      <a href="https://batchrouter.github.io/DocWiz/watchwiz/">Docs</a>
+      <a href="https://github.com/BatchRouter/WatchWiz">GitHub</a>
+      <a class="wiz-action" href="#install">Install</a>
+    </div>
+  </nav>
+</header>
+<!-- /wiz:header -->
+<main id="main" tabindex="-1">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="frame hero-grid">
+      <div class="hero-copy">
+        <h1 id="page-title">See files change live.</h1>
+        <p>Watch files or directories for creates, edits, renames and removals. Stream changes into a terminal or consume JSON Lines in automation.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#install">Install WatchWiz</a>
+          <a class="button" href="#usage">See commands</a>
+        </div>
+      </div>
+      <figure class="terminal" aria-label="WatchWiz registers a native directory watch and reports a new file">
+        <figcaption>Create event · example path shortened</figcaption>
+        <pre tabindex="0"><code><span class="prompt">$</span> watchwiz --kind create --max-events 1 .
+watchwiz: watching 1 path(s) (native)
+1797283893528  create  C:\demo\notes.txt</code></pre>
+      </figure>
+    </div>
+  </section>
+  <div class="frame">
+    <section class="section" id="usage" aria-labelledby="usage-title">
+      <h2 id="usage-title">Watch the paths you care about</h2>
+      <div class="example-grid">
+        <article class="example">
+          <h3>Start a live watch</h3>
+          <p>Run from the target directory and save a file in another terminal or editor. Press Ctrl+C to stop.</p>
+          <pre tabindex="0"><code>watchwiz .</code></pre>
+        </article>
+        <article class="example">
+          <h3>Bound an automation run</h3>
+          <p>Collect at most ten create events in fifteen seconds. Each emitted line is a JSON object.</p>
+          <pre tabindex="0"><code>watchwiz --json --kind create --max-events 10 --timeout-ms 15000 .</code></pre>
+        </article>
+      </div>
+      <p><a href="https://batchrouter.github.io/DocWiz/watchwiz/">WatchWiz command reference</a></p>
+    </section>
+    <section class="section" aria-labelledby="feature-title">
+      <h2 id="feature-title">Choose what the watch emits</h2>
+      <div class="feature-grid">
+        <article class="feature">
+          <h3>Files and directories</h3>
+          <p>Watch an individual file or a directory recursively. Use --no-recursive for direct entries only.</p>
+        </article>
+        <article class="feature">
+          <h3>Event and path filters</h3>
+          <p>Keep selected change kinds or path globs. Debounce repeated records and bound results by time or count.</p>
+        </article>
+        <article class="feature">
+          <h3>Native notifications or polling</h3>
+          <p>Use the native backend where available. Select polling on filesystems where notifications may be unreliable.</p>
+        </article>
+      </div>
+    </section>
+    <section class="section" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Install WatchWiz</h2>
+      <p>WatchWiz v0.1.0 provides portable builds for Windows, macOS and Linux. The installers verify the release archive against the SHA-256 manifest.</p>
+      <div class="install-grid">
+        <article class="install-card">
+          <h3>Windows x64</h3>
+          <p>Run in 64-bit PowerShell.</p>
+          <pre tabindex="0"><code>Invoke-WebRequest https://batchrouter.github.io/WatchWiz/install.ps1 -OutFile install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.1.0
+&amp; &quot;$env:LOCALAPPDATA\WatchWiz\watchwiz.exe&quot; --version</code></pre>
+        </article>
+        <article class="install-card">
+          <h3>macOS and Linux</h3>
+          <p>Run in a POSIX shell with curl. macOS supports Intel and Apple Silicon. Linux packages target x86-64 with glibc.</p>
+          <pre tabindex="0"><code>curl -fsSLo install.sh https://batchrouter.github.io/WatchWiz/install.sh
+sh ./install.sh v0.1.0
+&quot;${XDG_BIN_HOME:-$HOME/.local/bin}/watchwiz&quot; --version</code></pre>
+        </article>
+      </div>
+      <p>Add <code>%LOCALAPPDATA%\WatchWiz</code> on Windows or <code>${XDG_BIN_HOME:-$HOME/.local/bin}</code> on macOS and Linux to your <code>PATH</code> to use <code>watchwiz</code> by name.</p>
+      <h3 class="notes">Portable archives</h3>
+      <ul class="downloads" role="list">
+        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
+        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-x86_64-apple-darwin.tar.gz">macOS Intel tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz">Linux x64 tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/SHA256SUMS">SHA256SUMS</a></li>
+      </ul>
+      <p>Extract an archive to run <code>watchwiz</code> directly, or <a href="https://github.com/BatchRouter/WatchWiz#build-from-source">build WatchWiz from source</a>.</p>
+    </section>
+    <section class="section" id="benchmarks" aria-labelledby="benchmarks-title">
+      <h2 id="benchmarks-title">Native watch and polling latency</h2>
+      <p>A synthetic NTFS fixture measured elapsed time between starting a file create and receiving the matching JSON event. Both backends reported all 30 timed creates.</p>
+      <div class="study">
+        <figure class="chart">
+          <img src="assets/watch-latency.png" alt="A logarithmic latency chart comparing native notifications with polling on Windows. The adjacent table gives median and tail latency." loading="lazy">
+          <figcaption>Create-to-JSON elapsed time, including the test write, watch delivery and pipe read.</figcaption>
+        </figure>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark measurements">
+          <table>
+            <caption>Latency in a local Windows 11 fixture</caption>
+            <thead><tr><th scope="col">Backend</th><th scope="col" class="num">Median</th><th scope="col" class="num">p95</th><th scope="col" class="num">Max</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Native</th><td class="num">1.52 ms</td><td class="num">53.28 ms</td><td class="num">56.10 ms</td></tr>
+              <tr><th scope="row">Polling</th><td class="num">107.67 ms</td><td class="num">262.73 ms</td><td class="num">272.17 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p>WatchWiz 0.1.0 used a 250 ms polling interval and a disposable NTFS directory with 200 synthetic files on a Ryzen 5 3600. The comparison measures this local fixture.</p>
+      <p class="notes"><a href="https://github.com/BatchRouter/WatchWiz#research-and-benchmarks">Method</a> <a href="https://github.com/BatchRouter/WatchWiz/blob/main/bench/windows-ntfs.json">Raw samples</a> <a href="https://github.com/BatchRouter/WatchWiz/blob/main/bench/latency.py">Latency harness</a></p>
+    </section>
+  </div>
+</main>
+<!-- wiz:footer -->
+<footer class="wiz-chrome wiz-footer" data-wiz-product="watchwiz">
+  <div class="wiz-frame wiz-footer-inner">
+    <div class="wiz-footer-identity">
+      <a class="wiz-footer-home" href="https://batchrouter.github.io/StartWiz/#downloads">Wiz tools</a>
+      <p>Made by <a href="https://batchrouter.com">BatchRouter</a></p>
+    </div>
+    <div class="wiz-footer-nav">
+      <nav aria-label="Wiz projects">
+        <ul class="wiz-footer-list" role="list">
+          <li><a href="https://batchrouter.github.io/StartWiz/">StartWiz</a></li>
+          <li><a href="https://batchrouter.github.io/SpaceWiz/">SpaceWiz</a></li>
+          <li><a href="https://batchrouter.github.io/SearchWiz/">SearchWiz</a></li>
+          <li><a href="https://batchrouter.github.io/CopyWiz/">CopyWiz</a></li>
+          <li><a href="https://batchrouter.github.io/ZipWiz/">ZipWiz</a></li>
+          <li><a href="https://batchrouter.github.io/McpWiz/">McpWiz</a></li>
+          <li><a href="https://batchrouter.github.io/CoreWiz/">CoreWiz</a></li>
+          <li><a href="https://batchrouter.github.io/DiskWiz/">DiskWiz</a></li>
+          <li><a href="https://batchrouter.github.io/ApiWiz/">ApiWiz</a></li>
+          <li><a href="https://batchrouter.github.io/GrepWiz/">GrepWiz</a></li>
+          <li><a href="https://batchrouter.github.io/HashWiz/">HashWiz</a></li>
+          <li><a href="https://batchrouter.github.io/WatchWiz/" aria-current="page">WatchWiz</a></li>
+          <li><a href="https://batchrouter.github.io/BenchWiz/">BenchWiz</a></li>
+          <li><a href="https://batchrouter.github.io/DocWiz/">DocWiz</a></li>
+        </ul>
+      </nav>
+      <nav class="wiz-project-links" aria-label="Project links">
+        <ul class="wiz-footer-list" role="list">
+          <li><a href="https://github.com/BatchRouter/WatchWiz">Source</a></li>
+          <li><a href="https://github.com/BatchRouter/WatchWiz/issues">Report an issue</a></li>
+          <li><a href="https://github.com/BatchRouter/WatchWiz/blob/main/LICENSE">License</a></li>
+          <li><a href="./sitemap.xml">Sitemap</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
+<!-- /wiz:footer -->
+</body>
+</html>

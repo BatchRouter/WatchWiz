@@ -1,4 +1,4 @@
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -230,7 +230,7 @@ impl RenameBuffer {
 
 #[derive(Default)]
 pub struct Debounce {
-    recent: HashSet<Change>,
+    recent: HashMap<Change, Instant>,
     order: VecDeque<(Instant, Change)>,
 }
 
@@ -244,15 +244,28 @@ impl Debounce {
             if now.duration_since(*then) < window && self.order.len() < MAX_RECENT_EVENTS {
                 break;
             }
-            self.recent.remove(previous);
+            if self.recent.get(previous) == Some(then) {
+                self.recent.remove(previous);
+            }
             self.order.pop_front();
         }
-        if self.recent.insert(change.clone()) {
-            self.order.push_back((now, change.clone()));
-            true
-        } else {
-            false
+        // A remove followed by a create is a new file, even inside one window.
+        // macOS can also deliver both kinds for the same path in a single batch.
+        if matches!(change.kind, Kind::Create | Kind::Remove) {
+            let mut opposite = change.clone();
+            opposite.kind = if change.kind == Kind::Create {
+                Kind::Remove
+            } else {
+                Kind::Create
+            };
+            self.recent.remove(&opposite);
         }
+        if self.recent.contains_key(change) {
+            return false;
+        }
+        self.recent.insert(change.clone(), now);
+        self.order.push_back((now, change.clone()));
+        true
     }
 }
 
@@ -263,6 +276,27 @@ mod tests {
     use notify::Event;
 
     use super::*;
+
+    #[test]
+    fn recreation_resets_the_window_and_old_expirations_preserve_new_entries() {
+        let mut debounce = Debounce::default();
+        let created = Change {
+            kind: Kind::Create,
+            paths: vec![PathBuf::from("a")],
+            rename_side: None,
+        };
+        let removed = Change {
+            kind: Kind::Remove,
+            ..created.clone()
+        };
+        let start = Instant::now();
+        let window = Duration::from_millis(100);
+        assert!(debounce.allows(&created, start, window));
+        assert!(debounce.allows(&removed, start, window));
+        assert!(debounce.allows(&created, start + Duration::from_millis(20), window));
+        assert!(!debounce.allows(&created, start + window, window));
+        assert!(debounce.allows(&removed, start + window, window));
+    }
 
     #[test]
     fn debounce_uses_a_fixed_window_for_each_change() {
