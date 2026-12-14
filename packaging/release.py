@@ -32,6 +32,9 @@ CHECKSUMS = "SHA256SUMS"
 NOTICES = "THIRD_PARTY_NOTICES.md"
 RUST_COPYRIGHT = "RUST-COPYRIGHT.html"
 LICENSE_FILES = {"LICENSE", NOTICES, RUST_COPYRIGHT}
+OBJC2_SOURCE = "https://github.com/madsmtm/objc2"
+OBJC2_REVISION = "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b"
+OBJC2_FRAMEWORKS = {("objc2-core-foundation", "0.3.2"), ("objc2-core-services", "0.3.2")}
 
 
 def manifest_version():
@@ -91,10 +94,20 @@ def dependency_notices(target):
         texts = {path.read_text(encoding="utf-8-sig", errors="replace").strip()
                  for path in dependency_license_files(package)}
         texts.discard("")
+        license_name = package["license"] or "See license text below"
+        if not texts and (name, version) in OBJC2_FRAMEWORKS and package["repository"] == OBJC2_SOURCE:
+            # These framework crates link to their repository's root license, which the crate omits.
+            crate = Path(package["manifest_path"]).parent
+            vcs = json.loads((crate / ".cargo_vcs_info.json").read_text(encoding="utf-8"))
+            if vcs["git"]["sha1"] != OBJC2_REVISION or package["license"] != "Zlib OR Apache-2.0 OR MIT":
+                raise ValueError(f"Upstream license or source revision changed: {name} {version}")
+            upstream_notice = ROOT / "packaging/licenses" / f"objc2-{OBJC2_REVISION}.md"
+            texts = {upstream_notice.read_text(encoding="utf-8").strip(), (ROOT / "LICENSE").read_text(encoding="utf-8").strip()}
+            license_name = f"Apache-2.0, selected from the [upstream options]({OBJC2_SOURCE}/blob/{OBJC2_REVISION}/LICENSE.md)"
         if not texts:
             raise ValueError(f"Missing upstream license text: {name} {version}")
         label = f"{name} {version}"
-        lines.append(f"- [{label}](https://crates.io/crates/{name}/{version}) · {package['license'] or 'See license text below'}")
+        lines.append(f"- [{label}](https://crates.io/crates/{name}/{version}) · {license_name}")
         for license_text in texts:
             attributions[license_text].append(label)
     for license_text, labels in sorted(attributions.items(), key=lambda item: (item[1], item[0])):
