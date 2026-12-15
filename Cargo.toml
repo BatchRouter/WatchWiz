@@ -1,23 +1,32 @@
 [package]
 name = "watchwiz"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
-rust-version = "1.91"
-description = "Stream live filesystem changes from files and directories."
+rust-version = "1.92"
+description = "Monitor live filesystem changes from the desktop or terminal."
 license = "Apache-2.0"
 repository = "https://github.com/BatchRouter/WatchWiz"
 homepage = "https://batchrouter.github.io/WatchWiz/"
 readme = "README.md"
+default-run = "wwz"
 
 [workspace]
+
+[features]
+default = ["desktop"]
+desktop = ["dep:eframe", "dep:rfd", "dep:tempfile", "dep:wiz-ui"]
 
 [dependencies]
 anyhow = "1"
 clap = { version = "4.6", features = ["derive"] }
+eframe = { version = "0.34.3", optional = true, default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
 globset = "0.4"
 notify = "9"
+rfd = { version = "0.17.2", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tempfile = { version = "3", optional = true }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3f4a6aa39bbd5dde27a706d24b1649c", optional = true }
 
 [dev-dependencies]
 tempfile = "3"
