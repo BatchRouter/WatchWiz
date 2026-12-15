@@ -18,7 +18,11 @@ struct WatchProcess {
 
 impl WatchProcess {
     fn start(root: &Path, args: &[&str], backend: &str) -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_watchwiz"))
+        Self::start_binary(env!("CARGO_BIN_EXE_watchwiz"), root, args, backend)
+    }
+
+    fn start_binary(binary: &str, root: &Path, args: &[&str], backend: &str) -> Self {
+        let mut child = Command::new(binary)
             .args(args)
             .arg("--")
             .arg(root)
@@ -93,6 +97,45 @@ impl WatchProcess {
             thread::sleep(Duration::from_millis(10));
         }
     }
+
+    fn assert_no_remaining_output(&self) {
+        match self.lines.recv_timeout(EVENT_WAIT) {
+            Err(mpsc::RecvTimeoutError::Disconnected) => {}
+            Ok(line) => panic!("unexpected watcher output: {line}"),
+            Err(mpsc::RecvTimeoutError::Timeout) => panic!("watcher stdout remained open"),
+        }
+    }
+}
+
+#[test]
+fn wwz_remains_a_cli_when_piped() {
+    let binary = env!("CARGO_BIN_EXE_wwz");
+    let no_args = Command::new(binary).output().unwrap();
+    assert!(!no_args.status.success());
+    assert!(no_args.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&no_args.stderr).contains("<PATH>"));
+
+    let root = tempdir().unwrap();
+    let mut watch = WatchProcess::start_binary(
+        binary,
+        root.path(),
+        &[
+            "--json",
+            "--kind",
+            "create",
+            "--include",
+            "wwz-event.txt",
+            "--max-events",
+            "1",
+            "--timeout-ms",
+            "8000",
+        ],
+        "(native)",
+    );
+    fs::write(root.path().join("wwz-event.txt"), "from the primary CLI").unwrap();
+    watch.event("create", "wwz-event.txt");
+    assert!(watch.exit(Duration::from_secs(2)).success());
+    watch.assert_no_remaining_output();
 }
 
 impl Drop for WatchProcess {
@@ -195,7 +238,7 @@ fn filters_non_recursive_watch_and_exits_on_event_limit() {
     fs::write(root.path().join("keep.txt"), "included").unwrap();
     watch.event("create", "keep.txt");
     assert!(watch.exit(Duration::from_secs(2)).success());
-    assert!(watch.lines.try_recv().is_err());
+    watch.assert_no_remaining_output();
 }
 
 #[test]
@@ -227,11 +270,12 @@ fn monitors_file_recreation_and_filters_siblings() {
 
 #[test]
 fn idle_timeout_exits_successfully_without_json() {
-    let root = tempdir().unwrap();
-    let mut watch =
-        WatchProcess::start(root.path(), &["--json", "--timeout-ms", "100"], "(native)");
+    // Use an existing directory so the native backend cannot see creation of
+    // the watch root itself around the time the test starts its short watch.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("bench");
+    let mut watch = WatchProcess::start(&root, &["--json", "--timeout-ms", "100"], "(native)");
     assert!(watch.exit(Duration::from_secs(2)).success());
-    assert!(watch.lines.try_recv().is_err());
+    watch.assert_no_remaining_output();
 }
 
 #[test]

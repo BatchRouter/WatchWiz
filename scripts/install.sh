@@ -33,7 +33,7 @@ download() {
 
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/watchwiz-install.XXXXXXXX")
 staged=
-trap 'rm -rf "$scratch"; if [ -n "$staged" ]; then rm -f "$staged"; fi' 0
+trap 'rm -rf "$scratch"; if [ -n "$staged" ]; then rm -rf "$staged"; fi' 0
 trap 'exit 1' HUP INT TERM
 download "$scratch/SHA256SUMS" "$release/SHA256SUMS"
 
@@ -60,19 +60,24 @@ if [ "${actual%% *}" != "$digest" ]; then
     exit 1
 fi
 
-tar -xzf "$scratch/$archive" -C "$scratch" watchwiz
-if [ "$("$scratch/watchwiz" --version)" != "watchwiz $version" ]; then
-    printf 'The downloaded executable did not report watchwiz %s.\n' "$version" >&2
-    exit 1
-fi
+tar -xzf "$scratch/$archive" -C "$scratch" wwz watchwiz
+for binary in wwz watchwiz; do
+    if [ "$("$scratch/$binary" --version)" != "watchwiz $version" ]; then
+        printf 'The downloaded executable %s did not report watchwiz %s.\n' "$binary" "$version" >&2
+        exit 1
+    fi
+    if [ -d "$bin_dir/$binary" ]; then
+        printf 'The installation destination %s is a directory.\n' "$bin_dir/$binary" >&2
+        exit 1
+    fi
+done
 mkdir -p "$bin_dir"
-if [ -d "$bin_dir/watchwiz" ]; then
-    printf 'The installation destination %s is a directory.\n' "$bin_dir/watchwiz" >&2
-    exit 1
-fi
-staged=$(mktemp "$bin_dir/.watchwiz.XXXXXXXX")
-cp "$scratch/watchwiz" "$staged"
-chmod 755 "$staged"
-mv -f "$staged" "$bin_dir/watchwiz"
-staged=
-printf 'Installed %s\n' "$bin_dir/watchwiz"
+staged=$(mktemp -d "$bin_dir/.watchwiz.XXXXXXXX")
+for binary in wwz watchwiz; do
+    cp "$scratch/$binary" "$staged/$binary"
+    chmod 755 "$staged/$binary"
+done
+for binary in wwz watchwiz; do
+    mv -f "$staged/$binary" "$bin_dir/$binary"
+    printf 'Installed %s\n' "$bin_dir/$binary"
+done

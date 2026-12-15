@@ -1,13 +1,13 @@
 :root {
   color-scheme: dark;
-  --page: #13171f;
-  --panel: #1b212c;
-  --terminal: #0e131b;
-  --line: #36404e;
-  --text: #f3f5f7;
-  --muted: #bec8d5;
-  --accent: #ffa97e;
-  --ink: #17191e;
+  --page: #1e1518;
+  --panel: #2b1d23;
+  --terminal: #171013;
+  --line: #52363d;
+  --text: #f1f5f7;
+  --muted: #d4b9bd;
+  --accent: #f79a9a;
+  --ink: #101818;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -19,9 +19,6 @@ body {
   font: 1rem/1.6 var(--wiz-font, system-ui, sans-serif);
   text-align: start;
 }
-body[data-wiz-product="hashwiz"] { --accent: #f7d56f; }
-body[data-wiz-product="benchwiz"] { --accent: #9bdc91; }
-body[data-wiz-product="watchwiz"] { --accent: #f79a9a; }
 a { color: var(--accent); text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: .14em; }
 a:focus-visible, summary:focus-visible, pre[tabindex]:focus-visible, .table-scroll:focus-visible {
@@ -76,23 +73,9 @@ pre code { font: inherit; }
 .button:hover { border-color: var(--accent); text-decoration: underline; }
 .button-primary { background: var(--accent); color: var(--ink); border-color: transparent; }
 figure { margin: 0; }
-.terminal {
-  overflow: hidden;
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: .7rem;
-  background: var(--terminal);
-  box-shadow: 0 1.25rem 3rem #0005;
-}
-.terminal figcaption {
-  padding: .7rem 1rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--muted);
-  font: .86rem/1.45 var(--wiz-mono, monospace);
-}
-.terminal pre { padding: clamp(.85rem, 2.5vw, 1.45rem); }
-.prompt, .terminal mark { color: var(--accent); background: transparent; }
+.desktop-quick-start { padding: clamp(1.1rem, 3vw, 1.65rem); }
+.desktop-quick-start ol { padding-inline-start: 1.35rem; margin-block-end: 0; color: var(--muted); }
+.desktop-quick-start li + li { margin-block-start: .55rem; }
 .section { padding-block: clamp(2.65rem, 6vw, 5rem); }
 .section + .section { border-top: 1px solid var(--line); }
 .section > p { max-width: 68ch; color: var(--muted); }

@@ -99,6 +99,7 @@ pub struct Watch {
     pub events: mpsc::Receiver<notify::Result<Observation>>,
     overflow: Arc<AtomicBool>,
     pub backend: &'static str,
+    pub native_error: Option<anyhow::Error>,
 }
 
 impl Watch {
@@ -108,17 +109,18 @@ impl Watch {
             .with_follow_symlinks(false)
             .with_event_kinds(EventKindMask::ALL & !EventKindMask::ALL_ACCESS)
             .with_poll_interval(interval);
-        if !poll {
-            match Self::install::<RecommendedWatcher>(&paths, config.clone(), "native") {
-                Ok(watch) => return Ok(watch),
-                Err(error) => {
-                    eprintln!(
-                        "watchwiz: using polling because native watch is unavailable ({error:#})"
-                    );
-                }
+        if poll {
+            return Self::install::<PollWatcher>(&paths, config, "polling");
+        }
+        match Self::install::<RecommendedWatcher>(&paths, config.clone(), "native") {
+            Ok(watch) => Ok(watch),
+            Err(error) => {
+                let mut watch = Self::install::<PollWatcher>(&paths, config, "polling")
+                    .with_context(|| format!("native watch is unavailable ({error:#})"))?;
+                watch.native_error = Some(error);
+                Ok(watch)
             }
         }
-        Self::install::<PollWatcher>(&paths, config, "polling")
     }
 
     fn install<W: Watcher + 'static>(
@@ -154,6 +156,7 @@ impl Watch {
             events,
             overflow,
             backend,
+            native_error: None,
         })
     }
 
