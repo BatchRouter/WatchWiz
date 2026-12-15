@@ -16,9 +16,9 @@ $version = $Tag.Substring(1)
 $archive = "watchwiz-$version-x86_64-pc-windows-msvc.zip"
 $release = "https://github.com/BatchRouter/WatchWiz/releases/download/$Tag"
 $directory = Join-Path $env:LOCALAPPDATA 'WatchWiz'
-$destination = Join-Path $directory 'watchwiz.exe'
+$names = @('wwz.exe', 'watchwiz.exe')
 $scratch = Join-Path ([IO.Path]::GetTempPath()) ('watchwiz-install-' + [Guid]::NewGuid().ToString('N'))
-$staged = Join-Path $directory ('.watchwiz-' + [Guid]::NewGuid().ToString('N') + '.tmp')
+$staged = Join-Path $directory ('.watchwiz-' + [Guid]::NewGuid().ToString('N'))
 
 function Receive-ReleaseFile([string] $Url, [string] $Path) {
     curl.exe -q --proto '=https' --proto-redir '=https' --fail --silent --show-error `
@@ -60,22 +60,43 @@ try {
 
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::ExtractToDirectory($download, $scratch)
-    $binary = Join-Path $scratch 'watchwiz.exe'
-    $reported = & $binary --version
-    if ($LASTEXITCODE -ne 0 -or $reported -cne "watchwiz $version") {
-        throw "The downloaded executable did not report watchwiz $version."
+    foreach ($name in $names) {
+        $binary = Join-Path $scratch $name
+        $reported = & $binary --version
+        if ($LASTEXITCODE -ne 0 -or $reported -cne "watchwiz $version") {
+            throw "The downloaded executable $name did not report watchwiz $version."
+        }
+        $destination = Join-Path $directory $name
+        if ([IO.Directory]::Exists($destination)) {
+            throw "The installation destination $destination is a directory."
+        }
     }
-    New-Item -ItemType Directory -Path $directory -Force | Out-Null
-    Copy-Item -LiteralPath $binary -Destination $staged
-    if ([IO.File]::Exists($destination)) {
-        [IO.File]::Replace($staged, $destination, [NullString]::Value)
-    } else {
-        [IO.File]::Move($staged, $destination)
+    New-Item -ItemType Directory -Path $staged -Force | Out-Null
+    foreach ($name in $names) {
+        Copy-Item -LiteralPath (Join-Path $scratch $name) -Destination (Join-Path $staged $name)
     }
-    Write-Output "Installed $destination"
+    foreach ($name in $names) {
+        $source = Join-Path $staged $name
+        $destination = Join-Path $directory $name
+        if ([IO.File]::Exists($destination)) {
+            [IO.File]::Replace($source, $destination, [NullString]::Value)
+        } else {
+            [IO.File]::Move($source, $destination)
+        }
+        Write-Output "Installed $destination"
+    }
+    $startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+    New-Item -ItemType Directory -Path $startMenu -Force | Out-Null
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut((Join-Path $startMenu 'WatchWiz.lnk'))
+    $shortcut.TargetPath = Join-Path $directory 'wwz.exe'
+    $shortcut.Arguments = 'desktop'
+    $shortcut.WorkingDirectory = $directory
+    $shortcut.Description = 'Open WatchWiz'
+    $shortcut.Save()
 } finally {
     Remove-Item -LiteralPath $scratch -Recurse -Force
     if (Test-Path -LiteralPath $staged) {
-        Remove-Item -LiteralPath $staged -Force
+        Remove-Item -LiteralPath $staged -Recurse -Force
     }
 }

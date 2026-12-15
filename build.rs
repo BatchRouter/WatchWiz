@@ -6,8 +6,8 @@ fn main() {
             .set("CompanyName", "BatchRouter")
             .set("ProductName", "WatchWiz")
             .set("FileDescription", "Live filesystem change monitoring")
-            .set("OriginalFilename", "watchwiz.exe")
-            .compile_for("watchwiz")
+            .set("OriginalFilename", "wwz.exe")
+            .compile()
             .expect("compile the WatchWiz Windows icon resource");
     }
 }

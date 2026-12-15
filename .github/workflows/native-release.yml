@@ -57,22 +57,32 @@ jobs:
           else
             python -B packaging/release.py version
           fi
+      - name: Install Linux desktop build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            dbus-x11 libegl1-mesa-dev libgl1-mesa-dev libgl1-mesa-dri \
+            libwayland-dev libxkbcommon-dev libxkbcommon-x11-0 libx11-dev \
+            libxcursor-dev libxi-dev libxrandr-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev
       - name: Check formatting and lints
         if: matrix.target == 'x86_64-unknown-linux-gnu'
         run: |
           rustup component add rustfmt clippy
           cargo fmt --all -- --check
           cargo clippy --locked --all-targets --target "$RUST_TARGET" -- -D warnings
-      - name: Test and build the native binary
+      - name: Test and build the native binaries
         run: |
           cargo test --locked --release --all-targets --target "$RUST_TARGET"
-          cargo build --locked --release --bin watchwiz --target "$RUST_TARGET"
+          cargo build --locked --release --bins --target "$RUST_TARGET"
       - name: Build and verify the portable archive
         id: package
         run: |
           binary="target/$RUST_TARGET/release/watchwiz"
-          if [[ "$RUNNER_OS" == Windows ]]; then binary+=.exe; fi
-          archive="$(python -B packaging/release.py pack --target "$RUST_TARGET" --binary "$binary" --out target/dist)"
+          primary="target/$RUST_TARGET/release/wwz"
+          if [[ "$RUNNER_OS" == Windows ]]; then binary+=.exe; primary+=.exe; fi
+          archive="$(python -B packaging/release.py pack --target "$RUST_TARGET" --binary "$binary" --primary-binary "$primary" --out target/dist)"
           python -B packaging/release.py smoke --target "$RUST_TARGET" "$archive"
           python -B packaging/smoke_install.py --target "$RUST_TARGET" "$archive"
           printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"
