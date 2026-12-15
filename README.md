@@ -1,6 +1,6 @@
-<h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> WatchWiz</h1>
-
-See files change as it happens, then stream the events to a script.
+<p align="center"><img src=".github/wiz-mark.svg" width="96" height="96" alt=""></p>
+<h1 align="center">WatchWiz</h1>
+<p align="center">See files change as it happens, then stream the events to a script.</p>
 
 ## Install
 
