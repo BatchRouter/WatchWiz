@@ -1,34 +1,40 @@
-<h1 align="center"><img src="docs/assets/watchwiz.svg" width="48" height="48" alt=""><br>WatchWiz</h1>
+<h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> WatchWiz</h1>
 
-Stream live filesystem changes from files and directories on Windows, Linux, and macOS. WatchWiz is an open-source Wiz tool from [BatchRouter](https://batchrouter.com). See the [product guide](https://batchrouter.github.io/DocWiz/watchwiz/) or browse the [source](https://github.com/BatchRouter/WatchWiz).
-
-[Product site](https://batchrouter.github.io/WatchWiz/) · [Release downloads](https://github.com/BatchRouter/WatchWiz/releases)
+See files change as it happens, then stream the events to a script.
 
 ## Install
 
-The installers download the v0.1.0 portable package and verify its SHA-256 checksum. Use the [release page](https://github.com/BatchRouter/WatchWiz/releases/tag/v0.1.0) for release notes and packaged assets.
-
-**Windows x64, 64-bit PowerShell**
+**Windows x64 · PowerShell with [Scoop](https://scoop.sh/)**
 
 ```powershell
-Invoke-WebRequest https://batchrouter.github.io/WatchWiz/install.ps1 -OutFile install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.1.0
-& "$env:LOCALAPPDATA\WatchWiz\watchwiz.exe" --version
+scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/watchwiz.json
 ```
 
-**macOS Intel or Apple Silicon and Linux x64, POSIX shell and curl**
+**macOS Intel or Apple Silicon and Linux x64 · Terminal**
 
 ```sh
-curl -fsSLo install.sh https://batchrouter.github.io/WatchWiz/install.sh
-sh ./install.sh v0.1.0
-"${XDG_BIN_HOME:-$HOME/.local/bin}/watchwiz" --version
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://batchrouter.github.io/WatchWiz/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.1.0
 ```
 
-Add `%LOCALAPPDATA%\WatchWiz` on Windows or `${XDG_BIN_HOME:-$HOME/.local/bin}` on macOS and Linux to `PATH` to run `watchwiz` by name. With Rust installed, run `cargo install --locked --path .` from a checkout to install into Cargo's binary directory.
+<details>
+<summary>Portable archives, standalone Windows installer, and PATH</summary>
+
+Download and run the standalone Windows installer from a folder where you can save the script. [Read the installer](https://batchrouter.github.io/WatchWiz/install.ps1).
+
+```powershell
+Invoke-WebRequest 'https://batchrouter.github.io/WatchWiz/install.ps1' -UseBasicParsing -OutFile install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.1.0
+```
+
+Add `%LOCALAPPDATA%\WatchWiz` to PATH after using the standalone Windows installer. Add `${XDG_BIN_HOME:-$HOME/.local/bin}` to `PATH` on macOS and Linux to run `watchwiz` by name. With Rust installed, run `cargo install --locked --path .` from a checkout to install into Cargo's binary directory.
 
 **Portable downloads**
 
 [Windows x64 ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-x86_64-pc-windows-msvc.zip) · [macOS Intel tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-x86_64-apple-darwin.tar.gz) · [macOS Apple Silicon tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-aarch64-apple-darwin.tar.gz) · [Linux x64 tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/watchwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz) · [SHA256SUMS](https://github.com/BatchRouter/WatchWiz/releases/download/v0.1.0/SHA256SUMS)
+
+</details>
+
+[Website](https://batchrouter.github.io/WatchWiz/) · [Downloads](https://github.com/BatchRouter/WatchWiz/releases) · [Docs](https://batchrouter.github.io/DocWiz/watchwiz/) · [Contribute](CONTRIBUTING.md)
 
 ## Quick start
 
