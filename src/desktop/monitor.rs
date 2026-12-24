@@ -70,6 +70,8 @@ pub(super) enum Phase {
     Watching {
         backend: &'static str,
         fallback: Option<String>,
+        /// The latest folder that cannot be read.
+        unreadable: Option<String>,
     },
     Stopped,
     Failed(String),
@@ -113,7 +115,16 @@ impl Monitor {
                         capture.lock().expect("capture lock").phase = Phase::Watching {
                             backend: ready.backend,
                             fallback: ready.native_error.map(|error| format!("{error:#}")),
+                            unreadable: None,
                         };
+                        ctx.request_repaint();
+                    },
+                    |path| {
+                        if let Phase::Watching { unreadable, .. } =
+                            &mut capture.lock().expect("capture lock").phase
+                        {
+                            *unreadable = Some(path.display().to_string());
+                        }
                         ctx.request_repaint();
                     },
                     |record| {
@@ -154,10 +165,21 @@ impl Drop for Monitor {
 pub(super) fn write_log(path: PathBuf, entries: &[Arc<Entry>]) -> Result<PathBuf> {
     use std::io::{BufWriter, Write};
 
-    let parent = path
+    // Write through a link, so the file it points to gets the export and the link stays.
+    let target = std::fs::canonicalize(&path).unwrap_or_else(|_| path.clone());
+    let parent = target
         .parent()
         .context("export needs a containing directory")?;
-    let mut temp = tempfile::NamedTempFile::new_in(parent)
+    #[cfg_attr(not(unix), allow(unused_mut))]
+    let mut builder = tempfile::Builder::new();
+    // A new export gets the usual permissions under the umask, not the private temporary ones.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        builder.permissions(std::fs::Permissions::from_mode(0o666));
+    }
+    let mut temp = builder
+        .tempfile_in(parent)
         .with_context(|| format!("cannot prepare export in {}", parent.display()))?;
     {
         let mut writer = BufWriter::new(temp.as_file_mut());
@@ -166,7 +188,11 @@ pub(super) fn write_log(path: PathBuf, entries: &[Arc<Entry>]) -> Result<PathBuf
         }
         writer.flush()?;
     }
-    temp.persist(&path)
+    #[cfg(unix)]
+    if let Ok(old) = std::fs::metadata(&target) {
+        temp.as_file().set_permissions(old.permissions())?;
+    }
+    temp.persist(&target)
         .with_context(|| format!("cannot save {}", path.display()))?;
     Ok(path)
 }
@@ -175,6 +201,31 @@ pub(super) fn write_log(path: PathBuf, entries: &[Arc<Entry>]) -> Result<PathBuf
 mod tests {
     use super::*;
     use crate::events::{Change, Kind};
+
+    #[cfg(unix)]
+    #[test]
+    fn export_keeps_links_and_permissions() {
+        use std::fs;
+        use std::os::unix::fs::{PermissionsExt, symlink};
+
+        let dir = tempfile::tempdir().unwrap();
+        let mode = |path: &std::path::Path| fs::metadata(path).unwrap().permissions().mode();
+        let plain = dir.path().join("plain");
+        fs::write(&plain, "").unwrap();
+        let new = dir.path().join("new.jsonl");
+        write_log(new.clone(), &[]).unwrap();
+        assert_eq!(mode(&new), mode(&plain));
+
+        let shared = dir.path().join("shared.jsonl");
+        fs::write(&shared, "old").unwrap();
+        fs::set_permissions(&shared, fs::Permissions::from_mode(0o664)).unwrap();
+        let link = dir.path().join("link.jsonl");
+        symlink(&shared, &link).unwrap();
+        write_log(link.clone(), &[]).unwrap();
+        assert!(fs::symlink_metadata(&link).unwrap().is_symlink());
+        assert_eq!(mode(&shared) & 0o777, 0o664);
+        assert_eq!(fs::read_to_string(&shared).unwrap(), "");
+    }
 
     #[test]
     fn history_evicts_only_the_oldest_records() {

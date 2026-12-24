@@ -1,4 +1,6 @@
 use std::collections::BTreeMap;
+use std::fs::{self, Metadata};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -6,8 +8,10 @@ use std::sync::mpsc::{self, TrySendError};
 use std::time::{Duration, Instant, SystemTime};
 
 use anyhow::{Context, Result, ensure};
-use notify::event::EventKindMask;
-use notify::{Config, Event, PollWatcher, RecommendedWatcher, RecursiveMode, Watcher};
+use notify::event::{CreateKind, EventKindMask, ModifyKind};
+use notify::{
+    Config, ErrorKind, Event, EventKind, PollWatcher, RecommendedWatcher, RecursiveMode, Watcher,
+};
 
 pub struct Root {
     path: PathBuf,
@@ -93,9 +97,31 @@ pub struct Observation {
     pub time: SystemTime,
 }
 
+/// Tells a directory apart from a new one under the same name. `None` once there is none.
+fn identity(path: &Path) -> Option<(u64, u64)> {
+    let metadata = path.metadata().ok().filter(Metadata::is_dir)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        Some((metadata.dev(), metadata.ino()))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = metadata;
+        Some((0, 0))
+    }
+}
+
+struct Directory {
+    path: PathBuf,
+    mode: RecursiveMode,
+    identity: Option<(u64, u64)>,
+}
+
 pub struct Watch {
-    // Keep the backend alive until the stream ends.
-    _watcher: Box<dyn Watcher>,
+    // Also keeps the backend alive until the stream ends.
+    watcher: Box<dyn Watcher>,
+    directories: Vec<Directory>,
     pub events: mpsc::Receiver<notify::Result<Observation>>,
     overflow: Arc<AtomicBool>,
     pub backend: &'static str,
@@ -146,18 +172,108 @@ impl Watch {
         )
         .with_context(|| format!("cannot start {backend} watcher"))?;
 
+        let mut directories = Vec::new();
         for (&path, &mode) in paths {
+            directories.push(Directory {
+                path: path.to_owned(),
+                mode,
+                identity: identity(path),
+            });
             watcher
                 .watch(path, mode)
                 .with_context(|| format!("cannot use {backend} watch on {}", path.display()))?;
         }
         Ok(Self {
-            _watcher: Box::new(watcher),
+            watcher: Box::new(watcher),
+            directories,
             events,
             overflow,
             backend,
             native_error: None,
         })
+    }
+
+    /// Whether the watch is still complete enough to go on after this error: an entry below
+    /// the watched folders vanished or cannot be read.
+    pub fn can_skip(&self, error: &notify::Error) -> bool {
+        let local = match &error.kind {
+            ErrorKind::PathNotFound => true,
+            ErrorKind::Io(error) => matches!(
+                error.kind(),
+                io::ErrorKind::NotFound
+                    | io::ErrorKind::NotADirectory
+                    | io::ErrorKind::PermissionDenied
+            ),
+            _ => false,
+        };
+        local
+            && !error.paths.is_empty()
+            && !error.paths.iter().any(|path| {
+                self.directories
+                    .iter()
+                    .any(|directory| directory.path.starts_with(path))
+            })
+    }
+
+    /// A native watch stays with the directory it opened, not with the name. Returns a watched
+    /// directory that is gone or has been replaced. Polling follows the name by itself.
+    pub fn replaced(&self) -> Option<&Path> {
+        self.directories
+            .iter()
+            .filter(|_| self.backend == "native")
+            .find(|directory| identity(&directory.path) != directory.identity)
+            .map(|directory| directory.path.as_path())
+    }
+
+    /// Like `replaced`, for an event that removes or renames a watched directory. It also sees
+    /// a new directory that took over the old inode number.
+    pub fn removed_by(&self, event: &Event) -> Option<&Path> {
+        if self.backend != "native"
+            || !matches!(
+                event.kind,
+                EventKind::Remove(_) | EventKind::Modify(ModifyKind::Name(_))
+            )
+        {
+            return None;
+        }
+        self.directories
+            .iter()
+            .filter(|directory| event.paths.contains(&directory.path))
+            // FSEvents can repeat old flags, so only trust it when the directory changed.
+            .find(|directory| {
+                !cfg!(target_os = "macos") || identity(&directory.path) != directory.identity
+            })
+            .map(|directory| directory.path.as_path())
+    }
+
+    /// inotify watches a new folder only after reporting it, so files made in between have no
+    /// event. Returns the files already in the folder that `event` created.
+    pub fn files_in_new_folder(&mut self, event: &Event) -> Vec<PathBuf> {
+        if !cfg!(target_os = "linux")
+            || self.backend != "native"
+            || event.kind != EventKind::Create(CreateKind::Folder)
+        {
+            return Vec::new();
+        }
+        let Some(folder) = event.paths.first().filter(|path| {
+            self.directories.iter().any(|directory| {
+                directory.mode == RecursiveMode::Recursive && path.starts_with(&directory.path)
+            })
+        }) else {
+            return Vec::new();
+        };
+        // The backend answers only after it has added the new watches, so nothing made after
+        // the listing can be missed.
+        let _ = self.watcher.configure(Config::default());
+        // A folder that is already gone or unreadable has nothing to list.
+        let Ok(entries) = fs::read_dir(folder) else {
+            return Vec::new();
+        };
+        entries
+            .flatten()
+            .filter(|entry| entry.file_type().is_ok_and(|kind| !kind.is_dir()))
+            .map(|entry| entry.path())
+            .collect()
     }
 
     pub fn check_overflow(&self) -> Result<()> {

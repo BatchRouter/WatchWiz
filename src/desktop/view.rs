@@ -82,6 +82,18 @@ impl Desktop {
                 false,
             );
         }
+        if let Phase::Watching {
+            unreadable: Some(path),
+            ..
+        } = phase
+        {
+            message(
+                ui,
+                &format!("Cannot read {path}, so changes there are not reported."),
+                ui.visuals().error_fg_color,
+                false,
+            );
+        }
         if let Some((notice, error)) = &self.notice {
             let color = if *error {
                 ui.visuals().error_fg_color
