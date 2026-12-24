@@ -34,7 +34,7 @@ pub fn run() -> eframe::Result {
     eframe::run_native(
         PRODUCT.name(),
         eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default()
+            viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
                 .with_icon(egui::IconData {
                     rgba: pixels.to_vec(),
                     width: 64,
@@ -231,7 +231,7 @@ impl Desktop {
                 self.toggle_pause();
             }
         }
-        Header::new(PRODUCT).show_inside(ui, |bar| {
+        Header::new(PRODUCT).window().show_inside(ui, |bar| {
             bar.leading(|ui| {
                 let button = if active {
                     Button::primary(
