@@ -299,3 +299,18 @@ fn invalid_root_and_glob_fail_without_emitting_json() {
     assert!(bad_glob.stdout.is_empty());
     assert!(String::from_utf8_lossy(&bad_glob.stderr).contains("invalid --exclude glob"));
 }
+
+#[test]
+fn diagnostics_escape_control_characters_in_paths() {
+    let output = Command::new(env!("CARGO_BIN_EXE_wwz"))
+        .args(["--timeout-ms", "100", "missing\u{1b}[2J\nname"])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    let message = String::from_utf8(output.stderr).unwrap();
+    assert!(
+        !message.trim_end().contains(char::is_control),
+        "{message:?}"
+    );
+    assert!(message.contains(r"missing\u{1b}[2J\nname"), "{message:?}");
+}
