@@ -22,7 +22,7 @@ scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket
 **macOS Intel or Apple Silicon and Linux x64 · Terminal**
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://batchrouter.github.io/WatchWiz/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.2.0
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://batchrouter.github.io/WatchWiz/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.2.1
 ```
 
 <details>
@@ -32,14 +32,14 @@ Download and run the standalone Windows installer from a folder where you can sa
 
 ```powershell
 Invoke-WebRequest 'https://batchrouter.github.io/WatchWiz/install.ps1' -UseBasicParsing -OutFile install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.2.0
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.2.1
 ```
 
 The standalone Windows installer creates the WatchWiz Start menu shortcut. Add `%LOCALAPPDATA%\WatchWiz` to `PATH` on Windows or `${XDG_BIN_HOME:-$HOME/.local/bin}` on macOS and Linux to run `wwz` by name. Each archive and installer includes `wwz` and the original `watchwiz` command. Run `wwz --version` to verify the installation. With Rust installed, run `cargo install --locked --path .` from a checkout to install into Cargo's binary directory.
 
 **Portable downloads**
 
-[Windows x64 ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.0/watchwiz-0.2.0-x86_64-pc-windows-msvc.zip) · [macOS Intel tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.0/watchwiz-0.2.0-x86_64-apple-darwin.tar.gz) · [macOS Apple Silicon tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.0/watchwiz-0.2.0-aarch64-apple-darwin.tar.gz) · [Linux x64 tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.0/watchwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz) · [SHA256SUMS](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.0/SHA256SUMS)
+[Windows x64 ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-x86_64-pc-windows-msvc.zip) · [macOS Intel tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-x86_64-apple-darwin.tar.gz) · [macOS Apple Silicon tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-aarch64-apple-darwin.tar.gz) · [Linux x64 tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-x86_64-unknown-linux-gnu.tar.gz) · [SHA256SUMS](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/SHA256SUMS)
 
 </details>
 
