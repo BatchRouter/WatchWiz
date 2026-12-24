@@ -29,7 +29,7 @@ pub fn entry(primary: bool) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(error) => {
-            eprintln!("watchwiz: {error:#}");
+            eprintln!("watchwiz: {}", cli::diagnostic(&error));
             ExitCode::FAILURE
         }
     }

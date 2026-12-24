@@ -84,7 +84,8 @@ pub fn run(primary: bool) -> Result<()> {
         |ready| {
             if let Some(error) = ready.native_error {
                 eprintln!(
-                    "watchwiz: using polling because native watch is unavailable ({error:#})"
+                    "watchwiz: using polling because native watch is unavailable ({})",
+                    diagnostic(error)
                 );
             }
             eprintln!(
@@ -99,4 +100,17 @@ pub fn run(primary: bool) -> Result<()> {
                 .context("cannot write event to stdout")
         },
     )
+}
+
+/// Error messages can name paths found on disk, so escape their control characters.
+pub fn diagnostic(error: &anyhow::Error) -> String {
+    let mut text = String::new();
+    for ch in format!("{error:#}").chars() {
+        if ch.is_control() {
+            text.extend(ch.escape_default());
+        } else {
+            text.push(ch);
+        }
+    }
+    text
 }
