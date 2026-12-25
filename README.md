@@ -122,6 +122,8 @@ cargo test --locked
 
 The integration tests launch the compiled CLI and observe writes to disposable files and directories. Use `cargo build --locked --release --no-default-features` for a terminal-only build.
 
+To see changes in the window while you write them, use [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) from CoreWiz.
+
 ## The Wiz family
 
 Use WatchWiz for live change events and [SearchWiz](https://github.com/BatchRouter/SearchWiz) for indexed file lookup. Explore the suite in [StartWiz](https://batchrouter.github.io/StartWiz/) and its shared workspace in [CoreWiz](https://github.com/BatchRouter/CoreWiz).
