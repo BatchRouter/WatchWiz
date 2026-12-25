@@ -1,0 +1,27 @@
+# What BuildWiz needs to know about WatchWiz. All settings:
+# https://github.com/BatchRouter/BuildWiz#settings
+name = "WatchWiz"
+id = "com.batchrouter.WatchWiz"
+publisher = "BatchRouter <hello@batchrouter.com>"
+publisher-url = "https://batchrouter.com"
+git-libraries = ["BatchRouter/CoreWiz"]
+commands = ["wwz"]
+window = "watchwiz-desktop"
+# StartWiz, Scoop and the install scripts know the archives by these names.
+archives = "watchwiz-{version}-{target}"
+summary = "Watch files and folders change"
+description = """
+WatchWiz shows changes to files and folders while they happen and sends
+them to your scripts, in a window or a terminal."""
+
+[linux]
+categories = "Utility;FileTools;"
+section = "utils"
+
+[windows]
+# Never change it: an update finds the installed copy by this id.
+id = "20AAAE69-01A4-4B87-8B59-8AEDE3ED7D87"
+
+[test]
+desktop-command = "wwz desktop"
+install = ["cargo test --locked --release --target {target}"]
