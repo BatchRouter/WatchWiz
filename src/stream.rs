@@ -34,6 +34,24 @@ struct JsonEvent<'a> {
     rename_side: Option<RenameSide>,
 }
 
+/// JSON leaves DEL and the C1 controls as they are, and a terminal can act on them. The escaped
+/// form decodes to the same text.
+fn json_text(value: &impl Serialize) -> serde_json::Result<String> {
+    let text = serde_json::to_string(value)?;
+    if !text.contains(char::is_control) {
+        return Ok(text);
+    }
+    let mut escaped = String::with_capacity(text.len() + 16);
+    for ch in text.chars() {
+        if ch.is_control() {
+            escaped.push_str(&format!("\\u{:04x}", ch as u32));
+        } else {
+            escaped.push(ch);
+        }
+    }
+    Ok(escaped)
+}
+
 impl Record {
     pub fn write(&self, out: &mut impl Write, json: bool) -> Result<()> {
         let paths = self
@@ -49,7 +67,7 @@ impl Record {
                 observed_at_ms: self.observed_at_ms,
                 rename_side: self.change.rename_side,
             };
-            writeln!(out, "{}", serde_json::to_string(&line)?)?;
+            writeln!(out, "{}", json_text(&line)?)?;
         } else {
             write!(out, "{}  {}", self.observed_at_ms, self.change.kind.label())?;
             if let Some(side) = self.change.rename_side {
@@ -228,5 +246,18 @@ impl WatchOptions {
                 });
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::json_text;
+
+    #[test]
+    fn json_escapes_the_controls_a_terminal_acts_on() {
+        let name = "a\u{9b}31m\u{7f}\u{1b}é";
+        let text = json_text(&name).unwrap();
+        assert_eq!(text, r#""a\u009b31m\u007f\u001bé""#);
+        assert_eq!(serde_json::from_str::<String>(&text).unwrap(), name);
     }
 }
