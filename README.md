@@ -6,7 +6,7 @@
 
 **[Download the universal installer for WatchWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz)**
 
-Windows x64 · macOS Intel and Apple Silicon · Linux x64.
+Windows, macOS and Linux, on x64 and ARM64.
 
 Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). In StartWiz, tick WatchWiz and choose Install. You can also use a native download below. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
 
@@ -19,10 +19,10 @@ Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). In StartWiz,
 scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/watchwiz.json
 ```
 
-**macOS Intel or Apple Silicon and Linux x64 · Terminal**
+**macOS and Linux · Terminal**
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://batchrouter.github.io/WatchWiz/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.2.2
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://batchrouter.github.io/WatchWiz/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.3.0
 ```
 
 <details>
@@ -32,16 +32,27 @@ Download and run the standalone Windows installer from a folder where you can sa
 
 ```powershell
 Invoke-WebRequest 'https://batchrouter.github.io/WatchWiz/install.ps1' -UseBasicParsing -OutFile install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.2.2
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.3.0
 ```
 
 The standalone Windows installer creates the WatchWiz Start menu shortcut. Add `%LOCALAPPDATA%\WatchWiz` to `PATH` on Windows or `${XDG_BIN_HOME:-$HOME/.local/bin}` on macOS and Linux to run `wwz` by name. Each archive and installer includes `wwz` and the original `watchwiz` command. Run `wwz --version` to verify the installation. With Rust installed, run `cargo install --locked --path .` from a checkout to install into Cargo's binary directory.
 
-**Portable downloads**
-
-[Windows x64 ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.2/watchwiz-0.2.2-x86_64-pc-windows-msvc.zip) · [macOS Intel tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.2/watchwiz-0.2.2-x86_64-apple-darwin.tar.gz) · [macOS Apple Silicon tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.2/watchwiz-0.2.2-aarch64-apple-darwin.tar.gz) · [Linux x64 tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.2/watchwiz-0.2.2-x86_64-unknown-linux-gnu.tar.gz) · [SHA256SUMS](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.2/SHA256SUMS)
+The scripts are also in each release: [install.sh](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/install.sh) and [install.ps1](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/install.ps1).
 
 </details>
+
+### Downloads
+
+| System | Installer | Without installing |
+| --- | --- | --- |
+| Every system, with [ExeWiz](https://github.com/BatchRouter/ExeWiz) | [WatchWiz-Setup.ewz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/WatchWiz-Setup.ewz) |  |
+| Windows x64 | [Setup](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-windows-x64-setup.exe) | [ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-0.3.0-x86_64-pc-windows-msvc.zip) |
+| Windows ARM64 | [Setup](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-windows-arm64-setup.exe) | [ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-0.3.0-aarch64-pc-windows-msvc.zip) |
+| macOS 11 or later | [Disk image](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-macos-universal.dmg), [Package](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-macos-universal.pkg) | [Apple silicon](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-0.3.0-aarch64-apple-darwin.tar.gz), [Intel](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-0.3.0-x86_64-apple-darwin.tar.gz) |
+| Linux x64 | [DEB](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-linux-x64.deb), [RPM](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-linux-x64.rpm) | [AppImage](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-linux-x64.AppImage), [tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64 | [DEB](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-linux-arm64.deb), [RPM](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-linux-arm64.rpm) | [AppImage](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-linux-arm64.AppImage), [tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/watchwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz) |
+
+The Windows setup, DEB and RPM put WatchWiz in the app menu and `wwz` on your `PATH`. On macOS the disk image and the package have the app. The package also puts the commands on your `PATH`, and the archives have the commands only. [SHA256SUMS](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.0/SHA256SUMS) lists the checksum of every file. The programs are not signed by Microsoft or Apple, so your system can warn when you open one. On Linux you need glibc 2.35 or later and OpenGL.
 
 [Website](https://batchrouter.github.io/WatchWiz/) · [Downloads](https://github.com/BatchRouter/WatchWiz/releases) · [Docs](https://batchrouter.github.io/DocWiz/watchwiz/) · [Contribute](CONTRIBUTING.md)
 
@@ -111,7 +122,7 @@ python bench/latency.py target/release/watchwiz.exe
 
 ## Build from source
 
-Use Rust 1.92 or later with the MSVC C++ build tools on Windows or a native linker on Linux and macOS. On Linux, install the OpenGL, X11 and Wayland development libraries listed in the [native workflow](.github/workflows/native-release.yml). The Linux desktop uses a graphical session with a desktop file chooser portal or Zenity.
+Use Rust 1.92 or later with the MSVC C++ build tools on Windows or a native linker on Linux and macOS. On Linux, install the OpenGL, X11 and Wayland development libraries that [BuildWiz](https://github.com/BatchRouter/BuildWiz/blob/main/scripts/app.py) lists as `LINUX_BUILD`. The Linux desktop uses a graphical session with a desktop file chooser portal or Zenity.
 
 ```sh
 cargo build --locked --release
