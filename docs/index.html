@@ -139,7 +139,7 @@
     </section>
     <section class="section" id="install" aria-labelledby="install-title">
       <h2 id="install-title">Install WatchWiz</h2>
-      <p>WatchWiz v0.2.1 provides portable builds for Windows, macOS and Linux. The installers verify the release archive against the SHA-256 manifest and install both <code>wwz</code> and <code>watchwiz</code>.</p>
+      <p>WatchWiz v0.2.2 provides portable builds for Windows, macOS and Linux. The installers verify the release archive against the SHA-256 manifest and install both <code>wwz</code> and <code>watchwiz</code>.</p>
       <div class="ewz-panel">
         <a class="button button-primary ewz-download" href="https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz">Download universal installer <span class="ewz-extension">.ewz</span></a>
         <p class="ewz-platforms">Windows x64 · macOS Intel and Apple Silicon · Linux x64</p>
@@ -151,25 +151,25 @@
           <h3>Windows x64</h3>
           <p>Run in 64-bit PowerShell. Launch WatchWiz from the Start menu afterward.</p>
           <pre tabindex="0"><code>Invoke-WebRequest https://batchrouter.github.io/WatchWiz/install.ps1 -OutFile install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.2.1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.2.2
 &amp; &quot;$env:LOCALAPPDATA\WatchWiz\wwz.exe&quot; --version</code></pre>
         </article>
         <article class="install-card">
           <h3>macOS and Linux</h3>
           <p>Run in a POSIX shell with curl. macOS supports Intel and Apple Silicon. Linux packages target x86-64 with glibc. Open the app with <code>wwz desktop</code> from a graphical session.</p>
           <pre tabindex="0"><code>curl -fsSLo install.sh https://batchrouter.github.io/WatchWiz/install.sh
-sh ./install.sh v0.2.1
+sh ./install.sh v0.2.2
 &quot;${XDG_BIN_HOME:-$HOME/.local/bin}/wwz&quot; --version</code></pre>
         </article>
       </div>
       <p>Add <code>%LOCALAPPDATA%\WatchWiz</code> on Windows or <code>${XDG_BIN_HOME:-$HOME/.local/bin}</code> on macOS and Linux to your <code>PATH</code> to use <code>wwz</code> by name. Existing scripts can continue to call <code>watchwiz</code>.</p>
       <h3 class="notes">Portable archives</h3>
       <ul class="downloads" role="list">
-        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
-        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-x86_64-apple-darwin.tar.gz">macOS Intel tar.gz</a></li>
-        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-aarch64-apple-darwin.tar.gz">macOS Apple Silicon tar.gz</a></li>
-        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-x86_64-unknown-linux-gnu.tar.gz">Linux x64 tar.gz</a></li>
-        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/SHA256SUMS">SHA256SUMS</a></li>
+        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.2/watchwiz-0.2.2-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
+        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.2/watchwiz-0.2.2-x86_64-apple-darwin.tar.gz">macOS Intel tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.2/watchwiz-0.2.2-aarch64-apple-darwin.tar.gz">macOS Apple Silicon tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.2/watchwiz-0.2.2-x86_64-unknown-linux-gnu.tar.gz">Linux x64 tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.2/SHA256SUMS">SHA256SUMS</a></li>
       </ul>
       <p>Extract an archive to run <code>wwz desktop</code> directly, or <a href="https://github.com/BatchRouter/WatchWiz#build-from-source">build WatchWiz from source</a>.</p>
     </section>
