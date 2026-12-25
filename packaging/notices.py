@@ -112,7 +112,7 @@ def github_repository(package):
 def package_notices(package, sources):
     directory = Path(package["manifest_path"]).resolve().parent
     corewiz = COREWIZ_GIT.fullmatch(package["source"] or "")
-    if package["source"] != REGISTRY and not (corewiz and package["name"] in {"wiz-ui", "wiz-mounts"}):
+    if package["source"] != REGISTRY and not (corewiz and package["name"] in {"wiz-ui", "wiz-mounts", "winit"}):
         raise ValueError(f"Expected a crates.io dependency or pinned CoreWiz library: {package['name']}")
     files = {path for path in directory.rglob("*") if packaged_notice(path)}
     declared = package["license_file"]

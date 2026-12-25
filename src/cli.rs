@@ -93,6 +93,13 @@ pub fn run(primary: bool) -> Result<()> {
                 ready.paths, ready.backend
             );
         },
+        |path| {
+            let skipped = anyhow::anyhow!(
+                "cannot read {}, so changes there are not reported. Check its permissions.",
+                path.display()
+            );
+            eprintln!("watchwiz: {}", diagnostic(&skipped));
+        },
         |record| {
             record
                 .write(&mut out, args.json)

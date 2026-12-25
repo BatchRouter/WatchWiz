@@ -268,6 +268,77 @@ fn monitors_file_recreation_and_filters_siblings() {
     watch.event("create", "track.txt");
 }
 
+#[cfg(unix)]
+#[test]
+fn unreadable_subfolder_does_not_stop_the_watch() {
+    use std::os::unix::fs::PermissionsExt;
+
+    for (mode, backend) in [(None, "(native)"), (Some("--poll"), "(polling)")] {
+        let root = tempdir().unwrap();
+        let private = root.path().join("private");
+        fs::create_dir(&private).unwrap();
+        fs::set_permissions(&private, fs::Permissions::from_mode(0o000)).unwrap();
+        let mut args = vec![
+            "--json",
+            "--poll-interval-ms",
+            "30",
+            "--timeout-ms",
+            "12000",
+        ];
+        args.extend(mode);
+        let watch = WatchProcess::start(root.path(), &args, backend);
+        // Long enough for several scans to meet the folder again.
+        thread::sleep(Duration::from_millis(200));
+        fs::write(root.path().join("beside.txt"), "seen").unwrap();
+        watch.event("create", "beside.txt");
+        fs::set_permissions(&private, fs::Permissions::from_mode(0o700)).unwrap();
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn removed_or_renamed_root_ends_the_watch_with_an_error() {
+    for recreate in [true, false] {
+        let dir = tempdir().unwrap();
+        let root = dir.path().join("build");
+        fs::create_dir(&root).unwrap();
+        let mut watch = WatchProcess::start(&root, &["--json"], "(native)");
+        if recreate {
+            fs::remove_dir(&root).unwrap();
+            fs::create_dir(&root).unwrap();
+        } else {
+            fs::rename(&root, dir.path().join("build.old")).unwrap();
+        }
+        assert!(!watch.exit(Duration::from_secs(3)).success());
+    }
+}
+
+#[test]
+fn files_made_right_after_a_new_folder_are_reported() {
+    let root = tempdir().unwrap();
+    let watch = WatchProcess::start(
+        root.path(),
+        &["--json", "--kind", "create", "--timeout-ms", "12000"],
+        "(native)",
+    );
+    for index in 0..30 {
+        let folder = root.path().join(format!("new-{index}/a/b"));
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join(format!("file-{index}")), "early").unwrap();
+    }
+    let mut missing: std::collections::HashSet<String> =
+        (0..30).map(|index| format!("file-{index}")).collect();
+    while !missing.is_empty() {
+        let line = watch
+            .lines
+            .recv_timeout(EVENT_WAIT)
+            .unwrap_or_else(|_| panic!("no create event for {missing:?}"));
+        let event: Value = serde_json::from_str(&line).unwrap();
+        let path = Path::new(event["paths"][0].as_str().unwrap());
+        missing.remove(path.file_name().unwrap().to_str().unwrap());
+    }
+}
+
 #[test]
 fn idle_timeout_exits_successfully_without_json() {
     // Use an existing directory so the native backend cannot see creation of
