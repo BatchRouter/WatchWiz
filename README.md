@@ -22,7 +22,7 @@ scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket
 **macOS Intel or Apple Silicon and Linux x64 · Terminal**
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://batchrouter.github.io/WatchWiz/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.2.0
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://batchrouter.github.io/WatchWiz/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.2.1
 ```
 
 <details>
@@ -32,14 +32,14 @@ Download and run the standalone Windows installer from a folder where you can sa
 
 ```powershell
 Invoke-WebRequest 'https://batchrouter.github.io/WatchWiz/install.ps1' -UseBasicParsing -OutFile install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.2.0
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.2.1
 ```
 
 The standalone Windows installer creates the WatchWiz Start menu shortcut. Add `%LOCALAPPDATA%\WatchWiz` to `PATH` on Windows or `${XDG_BIN_HOME:-$HOME/.local/bin}` on macOS and Linux to run `wwz` by name. Each archive and installer includes `wwz` and the original `watchwiz` command. Run `wwz --version` to verify the installation. With Rust installed, run `cargo install --locked --path .` from a checkout to install into Cargo's binary directory.
 
 **Portable downloads**
 
-[Windows x64 ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.0/watchwiz-0.2.0-x86_64-pc-windows-msvc.zip) · [macOS Intel tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.0/watchwiz-0.2.0-x86_64-apple-darwin.tar.gz) · [macOS Apple Silicon tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.0/watchwiz-0.2.0-aarch64-apple-darwin.tar.gz) · [Linux x64 tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.0/watchwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz) · [SHA256SUMS](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.0/SHA256SUMS)
+[Windows x64 ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-x86_64-pc-windows-msvc.zip) · [macOS Intel tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-x86_64-apple-darwin.tar.gz) · [macOS Apple Silicon tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-aarch64-apple-darwin.tar.gz) · [Linux x64 tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/watchwiz-0.2.1-x86_64-unknown-linux-gnu.tar.gz) · [SHA256SUMS](https://github.com/BatchRouter/WatchWiz/releases/download/v0.2.1/SHA256SUMS)
 
 </details>
 
@@ -78,7 +78,7 @@ wwz --include '**/*.rs' --exclude 'generated/**' ./src
 - Watch files or directories with the operating system's native backend. Directory watches are recursive by default. Use `--no-recursive` to watch only each directory and its direct entries. An individual file watch survives removal and recreation under the same name while its parent directory stays available.
 - Filter by `--kind` (`create`, `modify`, `remove`, `rename`, `other`) and repeatable `--include` and `--exclude` globs. Globs use `/` as the separator and match paths relative to each watched directory. The root directory itself matches `.` and an individual file matches its basename. At least one included path admits an event. Excluded and out-of-scope paths are omitted. On a paired rename an included endpoint can admit the other in-scope, non-excluded endpoint.
 - Tune duplicate suppression with `--debounce-ms`. The first matching event is emitted immediately. Repeats with the same kind and paths are suppressed for the next 100 ms by default. Set it to `0` to keep duplicate records. Reads and access-only events are ignored.
-- Get human-readable lines by default or newline-delimited JSON with `--json`. Use `--max-events` to count emitted lines after filtering and `--timeout-ms` to bound the time after setup. Standard error carries the readiness line and diagnostics. A missing input path, invalid glob, watcher error, or reported lost events exits with an error.
+- Get human-readable lines by default or newline-delimited JSON with `--json`. Use `--max-events` to count emitted lines after filtering and `--timeout-ms` to bound the time after setup. Standard error carries the readiness line and diagnostics. A missing input path, invalid glob, watcher error, or reported lost events exits with an error. So does removing or renaming a watched folder (for a watched file, the folder that holds it) under a native watch. A folder below it that cannot be read is skipped with a warning.
 - Use `--poll` on mounts where notifications are unreliable, such as some network filesystems and Windows-hosted mounts inside WSL. WatchWiz also falls back to polling if native startup fails. Adjust the polling interval with `--poll-interval-ms` (250 ms by default). Polling compares snapshots, so it can miss changes that are undone between scans or that preserve the observed metadata. Lower intervals increase filesystem I/O.
 
 Each JSON event has `kind`, an array of absolute `paths`, and `observed_at_ms`, the milliseconds since the Unix epoch when the backend delivered the event. When the backend identifies both rename endpoints, the source comes first. If only one known endpoint is included, the event also has `rename_side` equal to `from` or `to`. Operating systems can deliver one endpoint at a time or omit the direction. Polling generally shows a rename as a create and a remove.
