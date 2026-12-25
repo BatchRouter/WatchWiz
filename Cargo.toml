@@ -1,6 +1,6 @@
 [package]
 name = "watchwiz"
-version = "0.2.2"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.92"
 description = "Monitor live filesystem changes from the desktop or terminal."
@@ -9,6 +9,11 @@ repository = "https://github.com/BatchRouter/WatchWiz"
 homepage = "https://batchrouter.github.io/WatchWiz/"
 readme = "README.md"
 default-run = "wwz"
+
+[[bin]]
+name = "watchwiz-desktop"
+path = "src/bin/watchwiz-desktop.rs"
+required-features = ["desktop"]
 
 [workspace]
 
