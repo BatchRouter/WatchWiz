@@ -29,9 +29,9 @@ const KINDS: [Kind; 5] = [
 const FILTER_ID: &str = "watchwiz-event-filter";
 const PATH_ID: &str = "watchwiz-root-text";
 
-pub fn run() -> eframe::Result {
+pub fn run() -> Result<(), String> {
     let pixels: &[u8; 64 * 64 * 4] = include_bytes!("../assets/watchwiz.rgba");
-    eframe::run_native(
+    wiz_ui::start::run(
         PRODUCT.name(),
         eframe::NativeOptions {
             viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
