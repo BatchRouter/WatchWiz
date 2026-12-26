@@ -3966,7 +3966,7 @@ dependencies = [
 [[package]]
 name = "wiz-base"
 version = "0.4.0"
-source = "git+https://github.com/BatchRouter/CoreWiz.git?rev=fdb2364461c7f79d5dd0aa082fb822e2e9635111#fdb2364461c7f79d5dd0aa082fb822e2e9635111"
+source = "git+https://github.com/BatchRouter/CoreWiz.git?rev=c95513783b680f57a2d8120c5a9b3333e6ae7446#c95513783b680f57a2d8120c5a9b3333e6ae7446"
 dependencies = [
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",

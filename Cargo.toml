@@ -30,7 +30,7 @@ notify = "9"
 rfd = { version = "0.17.2", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "fdb2364461c7f79d5dd0aa082fb822e2e9635111" }
+wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "c95513783b680f57a2d8120c5a9b3333e6ae7446" }
 wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "6bf59ae36a09668cc73aa186696d4e046837bdf6", features = ["window"], optional = true }
 
 [dev-dependencies]
