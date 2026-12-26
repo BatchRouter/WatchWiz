@@ -4,7 +4,7 @@ name = "WatchWiz"
 id = "com.batchrouter.WatchWiz"
 publisher = "BatchRouter <hello@batchrouter.com>"
 publisher-url = "https://batchrouter.com"
-git-libraries = ["BatchRouter/CoreWiz"]
+git-libraries = ["BatchRouter/CoreWiz", "BatchRouter/DesignWiz"]
 commands = ["wwz"]
 window = "watchwiz-desktop"
 # StartWiz, Scoop and the install scripts know the archives by these names.
@@ -21,6 +21,9 @@ section = "utils"
 [windows]
 # Never change it: an update finds the installed copy by this id.
 id = "20AAAE69-01A4-4B87-8B59-8AEDE3ED7D87"
+
+[install]
+website = true
 
 [test]
 desktop-command = "wwz desktop"

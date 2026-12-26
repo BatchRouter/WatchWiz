@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
 use eframe::egui;
+use wiz_base::save;
 
 use crate::stream::{Record, WatchOptions};
 
@@ -163,37 +164,29 @@ impl Drop for Monitor {
 }
 
 pub(super) fn write_log(path: PathBuf, entries: &[Arc<Entry>]) -> Result<PathBuf> {
-    use std::io::{BufWriter, Write};
+    use std::fs::File;
+    use std::io::{self, BufWriter, Write};
 
     // Write through a link, so the file it points to gets the export and the link stays.
     let target = std::fs::canonicalize(&path).unwrap_or_else(|_| path.clone());
-    let parent = target
-        .parent()
-        .context("export needs a containing directory")?;
-    #[cfg_attr(not(unix), allow(unused_mut))]
-    let mut builder = tempfile::Builder::new();
-    // A new export gets the usual permissions under the umask, not the private temporary ones.
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        builder.permissions(std::fs::Permissions::from_mode(0o666));
-    }
-    let mut temp = builder
-        .tempfile_in(parent)
-        .with_context(|| format!("cannot prepare export in {}", parent.display()))?;
-    {
-        let mut writer = BufWriter::new(temp.as_file_mut());
+    let write = |file: &mut File| {
+        let mut writer = BufWriter::new(file);
         for entry in entries {
-            entry.record.write(&mut writer, true)?;
+            entry
+                .record
+                .write(&mut writer, true)
+                .map_err(io::Error::other)?;
         }
-        writer.flush()?;
-    }
-    #[cfg(unix)]
-    if let Ok(old) = std::fs::metadata(&target) {
-        temp.as_file().set_permissions(old.permissions())?;
-    }
-    temp.persist(&target)
-        .with_context(|| format!("cannot save {}", path.display()))?;
+        writer.flush()
+    };
+    // `create_with` gives a new export the usual permissions, and `replace_with`
+    // keeps those of the file it writes over.
+    let saved = if target.symlink_metadata().is_ok() {
+        save::replace_with(&target, write)
+    } else {
+        save::create_with(&target, write)
+    };
+    saved.with_context(|| format!("cannot save {}", path.display()))?;
     Ok(path)
 }
 
