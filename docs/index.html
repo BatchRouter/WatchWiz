@@ -96,21 +96,27 @@
           <a class="button" href="#usage">See commands</a>
         </div>
       </div>
-      <article class="example desktop-quick-start" aria-labelledby="desktop-title">
-        <h2 id="desktop-title">Open the desktop monitor</h2>
-        <pre tabindex="0"><code>wwz desktop</code></pre>
-        <ol>
-          <li>Add a file or folder and choose <strong>Start watch</strong>.</li>
-          <li>Filter the event log by kind or path, or pause the view while capture continues.</li>
-          <li>Choose <strong>Export view</strong> to save the visible events as JSON Lines.</li>
-        </ol>
-      </article>
+      <figure class="app-preview">
+        <a href="assets/app-preview.png" aria-label="View the full WatchWiz desktop screenshot">
+          <img src="assets/app-preview.png" width="1130" height="740" alt="WatchWiz event log listing created, changed, renamed and removed files in a demo folder" style="display:block;max-width:100%;height:auto" fetchpriority="high">
+        </a>
+        <figcaption>Live changes in a demo folder. <a href="assets/app-preview.png">View full size</a></figcaption>
+      </figure>
     </div>
   </section>
   <div class="frame">
     <section class="section" id="usage" aria-labelledby="usage-title">
       <h2 id="usage-title">Watch the paths you care about</h2>
       <div class="example-grid">
+        <article class="example" aria-labelledby="desktop-title">
+          <h3 id="desktop-title">Open the desktop monitor</h3>
+          <pre tabindex="0"><code>wwz desktop</code></pre>
+          <ol>
+            <li>Add a file or folder and choose <strong>Start watch</strong>.</li>
+            <li>Filter the event log by kind or path, or pause the view while capture continues.</li>
+            <li>Choose <strong>Export view</strong> to save the visible events as JSON Lines.</li>
+          </ol>
+        </article>
         <article class="example">
           <h3>Start a terminal watch</h3>
           <p>Run from the target directory and save a file in another terminal or editor. Press Ctrl+C to stop.</p>
