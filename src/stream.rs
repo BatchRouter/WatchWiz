@@ -37,19 +37,7 @@ struct JsonEvent<'a> {
 /// JSON leaves DEL and the C1 controls as they are, and a terminal can act on them. The escaped
 /// form decodes to the same text.
 fn json_text(value: &impl Serialize) -> serde_json::Result<String> {
-    let text = serde_json::to_string(value)?;
-    if !text.contains(char::is_control) {
-        return Ok(text);
-    }
-    let mut escaped = String::with_capacity(text.len() + 16);
-    for ch in text.chars() {
-        if ch.is_control() {
-            escaped.push_str(&format!("\\u{:04x}", ch as u32));
-        } else {
-            escaped.push(ch);
-        }
-    }
-    Ok(escaped)
+    serde_json::to_string(value).map(wiz_base::json_text::escape_controls)
 }
 
 impl Record {
