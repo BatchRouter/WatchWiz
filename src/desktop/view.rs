@@ -1,6 +1,7 @@
 use super::*;
 use eframe::egui::{Align, Color32, Frame, Layout, Margin, RichText, ScrollArea, Stroke, vec2};
-use wiz_ui::settings::{SettingsPage, settings_card, settings_view};
+use wiz_ui::settings::{SettingsPage, SettingsWindow, palette_card, settings_view};
+use wiz_ui::{Dropdown, Empty, Notice, NoticeAnswer, SearchField};
 
 const APPEARANCE: [SettingsPage<'static>; 1] = [SettingsPage {
     id: "appearance",
@@ -68,39 +69,41 @@ impl Desktop {
         if matches!(phase, Phase::Starting) || stopping {
             wiz_ui::activity_bar(ui);
         }
+        // A low window keeps its log: the messages scroll in a third of it.
+        let room = ui.ctx().content_rect().height() * 0.3;
+        ScrollArea::vertical()
+            .id_salt("watchwiz-messages")
+            .max_height(room)
+            .auto_shrink([false, true])
+            .show(ui, |ui| self.messages(ui, phase));
+    }
+
+    fn messages(&mut self, ui: &mut Ui, phase: &Phase) {
         if let Phase::Failed(error) = phase {
-            message(ui, error, ui.visuals().error_fg_color, false);
+            let _ = Notice::error(error).show(ui);
         } else if let Phase::Watching {
             fallback: Some(error),
             ..
         } = phase
         {
-            message(
-                ui,
-                &format!("Native watch unavailable. Using polling. {error}"),
-                palette.muted,
-                false,
-            );
+            let text = format!("Native watch unavailable. Using polling. {error}");
+            let _ = Notice::warning(&text).show(ui);
         }
         if let Phase::Watching {
             unreadable: Some(path),
             ..
         } = phase
         {
-            message(
-                ui,
-                &format!("Cannot read {path}, so changes there are not reported."),
-                ui.visuals().error_fg_color,
-                false,
-            );
+            let text = format!("Cannot read {path}, so changes there are not reported.");
+            let _ = Notice::error(&text).show(ui);
         }
-        if let Some((notice, error)) = &self.notice {
-            let color = if *error {
-                ui.visuals().error_fg_color
+        if let Some((message, error)) = &self.notice {
+            let notice = if *error {
+                Notice::error(message)
             } else {
-                palette.text
+                Notice::info(message)
             };
-            if message(ui, notice, color, true) {
+            if matches!(notice.dismissible().show(ui), Some(NoticeAnswer::Dismiss)) {
                 self.notice = None;
             }
         }
@@ -166,14 +169,16 @@ impl Desktop {
             ui.push_id(index, |ui| {
                 ui.horizontal(|ui| {
                     let label = path.to_string_lossy();
-                    ui.add_sized(
-                        [
-                            (ui.available_width() - 40.0).max(0.0),
-                            wiz_ui::CONTROL_HEIGHT,
-                        ],
-                        egui::Label::new(label.as_ref()).truncate(),
-                    )
-                    .on_hover_text(label.as_ref());
+                    let width = (ui.available_width() - 40.0).max(0.0);
+                    ui.allocate_ui_with_layout(
+                        vec2(width, wiz_ui::CONTROL_HEIGHT),
+                        Layout::left_to_right(Align::Center),
+                        |ui| {
+                            ui.set_width(width);
+                            ui.add(egui::Label::new(label.as_ref()).truncate())
+                                .on_hover_text(label.as_ref());
+                        },
+                    );
                     if ui
                         .add(
                             Button::quiet(Icon::Close, &format!("Remove {}", path.display()))
@@ -268,20 +273,13 @@ impl Desktop {
             }
         });
         ui.horizontal(|ui| {
-            egui::ComboBox::from_id_salt("watchwiz-kind")
-                .selected_text(self.kind.map_or("All events", Kind::label))
-                .width(112.0)
-                .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.kind, None, "All events");
-                    for kind in KINDS {
-                        ui.selectable_value(&mut self.kind, Some(kind), kind.label());
-                    }
-                });
+            let mut kinds = vec![(None, "All events")];
+            kinds.extend(KINDS.map(|kind| (Some(kind), kind.label())));
+            ui.add(Dropdown::new("Event type", &mut self.kind, &kinds));
             ui.add(
-                wiz_ui::text_edit(ui, &mut self.query)
+                SearchField::new(&mut self.query, "Filter by path")
                     .id(egui::Id::new(FILTER_ID))
-                    .hint_text("Filter by path")
-                    .desired_width(f32::INFINITY),
+                    .shortcut(),
             )
             .on_hover_text("Ctrl/⌘+F");
         });
@@ -362,14 +360,20 @@ impl Desktop {
             });
             ui.separator();
             if visible.is_empty() {
-                let empty = if retained != 0 {
-                    "No events match the current filters."
+                let (title, sentence) = if retained != 0 {
+                    ("No events match the current filters.", "")
                 } else if phase.active() {
-                    "Waiting for filesystem changes…"
+                    ("Waiting for filesystem changes…", "")
                 } else {
-                    "Add a file or folder, then start a watch."
+                    ("No events yet", "Add a file or folder, then start a watch.")
                 };
-                ui.centered_and_justified(|ui| ui.label(RichText::new(empty).color(palette.muted)));
+                // A low window has no room for the empty page, only for one line.
+                if ui.available_height() < 110.0 {
+                    let line = if sentence.is_empty() { title } else { sentence };
+                    ui.label(RichText::new(line).color(palette.muted));
+                } else {
+                    let _ = Empty::new(Icon::List, title, sentence).show(ui);
+                }
             } else {
                 ScrollArea::vertical()
                     .id_salt("watchwiz-log")
@@ -404,6 +408,7 @@ impl Desktop {
                     .add_sized(
                         [ui.available_width(), LOG_ROW_HEIGHT],
                         egui::Button::selectable(selected, &entry.path)
+                            .right_text("")
                             .truncate()
                             .frame_when_inactive(selected),
                     )
@@ -420,57 +425,12 @@ impl Desktop {
         let Some(mut navigation) = self.settings.take() else {
             return;
         };
-        let available = ctx.content_rect().size() - vec2(32.0, 32.0);
-        let modal = egui::Modal::new(egui::Id::new("watchwiz-settings")).show(ctx, |ui| {
-            ui.set_width(available.x.min(620.0));
-            ui.set_height(available.y.min(385.0));
-            let close = ui
-                .horizontal(|ui| {
-                    ui.label(wiz_ui::fonts::heading(ui.ctx(), "Settings").size(22.0));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.add(Button::quiet(Icon::Close, "Close")).clicked()
-                    })
-                    .inner
-                })
-                .inner;
+        let close = SettingsWindow::new().show(ctx, |ui| {
             settings_view(ui, &mut navigation, &APPEARANCE, |ui, _| {
-                settings_card(
-                    ui,
-                    "Wiz palette",
-                    Some("Applies to Wiz apps that use the shared palette."),
-                    |ui| {
-                        let current = wiz_ui::theme::selected(ctx);
-                        let mut selection = current;
-                        egui::ComboBox::from_label("Palette")
-                            .selected_text(current.map_or("Product default", Product::name))
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut selection, None, "Product default");
-                                for product in Product::ALL {
-                                    ui.selectable_value(
-                                        &mut selection,
-                                        Some(product),
-                                        product.name(),
-                                    );
-                                }
-                            });
-                        if selection != current {
-                            self.theme_error = match wiz_ui::theme::write(selection) {
-                                Ok(()) => {
-                                    wiz_ui::theme::apply(ctx, PRODUCT, selection);
-                                    None
-                                }
-                                Err(error) => Some(format!("Cannot save the palette: {error}")),
-                            };
-                        }
-                        if let Some(error) = &self.theme_error {
-                            ui.colored_label(ui.visuals().error_fg_color, error);
-                        }
-                    },
-                );
+                palette_card(ui, PRODUCT);
             });
-            close
         });
-        if !modal.inner && !modal.should_close() {
+        if !close {
             self.settings = Some(navigation);
         }
     }
@@ -508,17 +468,4 @@ fn glob_field(ui: &mut Ui, name: &str, value: &mut String, hint: &str) {
             .hint_text(hint),
     )
     .labelled_by(label.id);
-}
-
-fn message(ui: &mut Ui, text: &str, color: Color32, dismissible: bool) -> bool {
-    ui.horizontal(|ui| {
-        let close = dismissible
-            && ui
-                .add(Button::quiet(Icon::Close, "Dismiss notice").icon_only())
-                .clicked();
-        ui.add(egui::Label::new(RichText::new(text).color(color)).truncate())
-            .on_hover_text(text);
-        close
-    })
-    .inner
 }
