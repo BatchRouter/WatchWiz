@@ -113,7 +113,6 @@ struct Desktop {
     export_job: Option<Receiver<Result<PathBuf>>>,
     notice: Option<(String, bool)>,
     settings: Option<wiz_ui::settings::SettingsState>,
-    theme_error: Option<String>,
 }
 
 impl Desktop {
@@ -225,8 +224,6 @@ impl Desktop {
                 self.settings = Some(Default::default());
             } else if pressed(egui::Key::Enter) && !stopping {
                 self.toggle_watch(&ctx, &phase);
-            } else if pressed(egui::Key::F) {
-                ctx.memory_mut(|memory| memory.request_focus(egui::Id::new(FILTER_ID)));
             } else if pressed(egui::Key::P) {
                 self.toggle_pause();
             }
