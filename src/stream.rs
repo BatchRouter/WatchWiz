@@ -63,11 +63,7 @@ impl Record {
             }
             for (index, path) in paths.iter().enumerate() {
                 let separator = if index == 0 { "  " } else { " -> " };
-                if path.chars().any(char::is_control) {
-                    write!(out, "{separator}{path:?}")?;
-                } else {
-                    write!(out, "{separator}{path}")?;
-                }
+                write!(out, "{separator}{}", wiz_base::terminal::quoted(path))?;
             }
             writeln!(out)?;
         }
