@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
 use eframe::egui;
-use wiz_base::save;
+use wiz_base::{save, terminal};
 
 use crate::stream::{Record, WatchOptions};
 
@@ -24,14 +24,7 @@ impl Entry {
             .change
             .paths
             .iter()
-            .map(|path| {
-                let path = path.to_string_lossy();
-                if path.chars().any(char::is_control) {
-                    format!("{path:?}")
-                } else {
-                    path.into_owned()
-                }
-            })
+            .map(|path| terminal::quoted(&path.to_string_lossy()).into_owned())
             .collect::<Vec<_>>()
             .join(" → ");
         let search_path = path.to_lowercase();
@@ -167,8 +160,6 @@ pub(super) fn write_log(path: PathBuf, entries: &[Arc<Entry>]) -> Result<PathBuf
     use std::fs::File;
     use std::io::{self, BufWriter, Write};
 
-    // Write through a link, so the file it points to gets the export and the link stays.
-    let target = std::fs::canonicalize(&path).unwrap_or_else(|_| path.clone());
     let write = |file: &mut File| {
         let mut writer = BufWriter::new(file);
         for entry in entries {
@@ -179,13 +170,8 @@ pub(super) fn write_log(path: PathBuf, entries: &[Arc<Entry>]) -> Result<PathBuf
         }
         writer.flush()
     };
-    // `create_with` gives a new export the usual permissions, and `replace_with`
-    // keeps those of the file it writes over.
-    let saved = if target.symlink_metadata().is_ok() {
-        save::replace_with(&target, write)
-    } else {
-        save::create_with(&target, write)
-    };
+    // Writes through a link, and keeps the permissions of a file it writes over.
+    let saved = save::through_link_with(&path, write);
     saved.with_context(|| format!("cannot save {}", path.display()))?;
     Ok(path)
 }

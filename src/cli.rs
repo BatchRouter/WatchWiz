@@ -109,15 +109,7 @@ pub fn run(primary: bool) -> Result<()> {
     )
 }
 
-/// Error messages can name paths found on disk, so escape their control characters.
+/// Error messages can name paths found on disk, so escape what could steer a terminal.
 pub fn diagnostic(error: &anyhow::Error) -> String {
-    let mut text = String::new();
-    for ch in format!("{error:#}").chars() {
-        if ch.is_control() {
-            text.extend(ch.escape_default());
-        } else {
-            text.push(ch);
-        }
-    }
-    text
+    wiz_base::terminal::escape(&format!("{error:#}"), &[]).into_owned()
 }
