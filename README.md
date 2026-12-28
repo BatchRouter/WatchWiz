@@ -84,6 +84,8 @@ wwz --include '**/*.rs' --exclude 'generated/**' ./src
 
 ## Features
 
+In builds with DesignWiz 0.9 or later, settings groups have borders by default. To hide them in WatchWiz and other compatible Wiz apps, turn off **Show settings borders** in [ShellWiz](https://batchrouter.github.io/ShellWiz/) under **Themes**.
+
 - Use **Capture options** to choose recursive coverage, polling, include and exclude globs, and timing for the next desktop watch. Add one glob per line. The event-kind and path text filters above the desktop log apply to the retained history immediately.
 - `wwz --help` lists terminal options. `watchwiz` continues to work for existing scripts. With redirected input or output, `wwz` requires a path unless you explicitly request `wwz desktop`. To monitor a relative path named `desktop`, use `wwz -- desktop`.
 - Watch files or directories with the operating system's native backend. Directory watches are recursive by default. Use `--no-recursive` to watch only each directory and its direct entries. An individual file watch survives removal and recreation under the same name while its parent directory stays available.
