@@ -111,10 +111,17 @@ impl<'a> Filter<'a> {
         matched
     }
 
-    pub fn apply(&self, observation: Observation) -> Option<Change> {
+    pub fn apply(
+        &self,
+        observation: Observation,
+        debounce: &mut Debounce,
+        window: Duration,
+    ) -> Option<Change> {
+        let observed = observation.instant;
         let event = observation.event;
         let kind = Kind::from_event(event.kind)?;
-        if !self.kinds.is_empty() && !self.kinds.contains(&kind) {
+        let requested = self.kinds.is_empty() || self.kinds.contains(&kind);
+        if !requested && (window.is_zero() || !matches!(kind, Kind::Create | Kind::Remove)) {
             return None;
         }
 
@@ -144,11 +151,19 @@ impl<'a> Filter<'a> {
                 }
             }
         }
-        included.then_some(Change {
+        let change = included.then_some(Change {
             kind,
             paths,
             rename_side,
-        })
+        })?;
+        // A hidden remove still ends the lifetime of a file in a create-only stream.
+        // Never let filtered events occupy slots in the bounded debounce cache.
+        if requested {
+            debounce.allows(&change, observed, window).then_some(change)
+        } else {
+            debounce.reset_lifetime(&change);
+            None
+        }
     }
 }
 
@@ -235,7 +250,22 @@ pub struct Debounce {
 }
 
 impl Debounce {
-    pub fn allows(&mut self, change: &Change, now: Instant, window: Duration) -> bool {
+    fn reset_lifetime(&mut self, change: &Change) {
+        let opposite = match change.kind {
+            Kind::Create => Kind::Remove,
+            Kind::Remove => Kind::Create,
+            _ => return,
+        };
+        let mut previous = change.clone();
+        previous.kind = opposite;
+        self.recent.remove(&previous);
+        if change.kind == Kind::Remove {
+            previous.kind = Kind::Modify;
+            self.recent.remove(&previous);
+        }
+    }
+
+    fn allows(&mut self, change: &Change, now: Instant, window: Duration) -> bool {
         if window.is_zero() {
             return true;
         }
@@ -249,20 +279,10 @@ impl Debounce {
             }
             self.order.pop_front();
         }
-        // A remove followed by a create is a new file, even inside one window.
-        // macOS can also deliver both kinds for the same path in a single batch.
-        if matches!(change.kind, Kind::Create | Kind::Remove) {
-            let mut opposite = change.clone();
-            opposite.kind = if change.kind == Kind::Create {
-                Kind::Remove
-            } else {
-                Kind::Create
-            };
-            self.recent.remove(&opposite);
-        }
         if self.recent.contains_key(change) {
             return false;
         }
+        self.reset_lifetime(change);
         self.recent.insert(change.clone(), now);
         self.order.push_back((now, change.clone()));
         true
@@ -296,6 +316,41 @@ mod tests {
         assert!(debounce.allows(&created, start + Duration::from_millis(20), window));
         assert!(!debounce.allows(&created, start + window, window));
         assert!(debounce.allows(&removed, start + window, window));
+    }
+
+    #[test]
+    fn filtered_events_reset_debounce_when_a_file_is_recreated() {
+        use notify::event::{CreateKind, RemoveKind};
+        let temp = tempfile::tempdir().unwrap();
+        let roots = [Root::resolve(temp.path()).unwrap()];
+        let path = temp.path().canonicalize().unwrap().join("file");
+        let create = EventKind::Create(CreateKind::File);
+        let remove = EventKind::Remove(RemoveKind::File);
+        let modify = EventKind::Modify(ModifyKind::Any);
+        for (kind, first, intervening) in [
+            (Kind::Create, create, remove),
+            (Kind::Remove, remove, create),
+            (Kind::Modify, modify, remove),
+        ] {
+            let kinds = [kind];
+            let filter = Filter::new(&roots, true, &kinds, &[], &[]).unwrap();
+            let mut debounce = Debounce::default();
+            let mut send = |kind| {
+                let observation = Observation {
+                    event: Event::new(kind).add_path(path.clone()),
+                    instant: Instant::now(),
+                    time: SystemTime::now(),
+                };
+                filter
+                    .apply(observation, &mut debounce, Duration::from_secs(60))
+                    .is_some()
+            };
+            assert!(send(first));
+            assert!(!send(first));
+            assert!(!send(intervening));
+            assert!(send(first));
+            assert!(!send(first));
+        }
     }
 
     #[test]

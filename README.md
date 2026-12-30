@@ -4,11 +4,11 @@
 
 ## Install
 
-**[Download the universal installer for WatchWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz)**
+**[Download the universal installer for WatchWiz (.ewz)](https://github.com/BatchRouter/WatchWiz/releases/latest/download/WatchWiz-Setup.ewz)**
 
 Windows, macOS and Linux, on x64 and ARM64.
 
-Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). In StartWiz, tick WatchWiz and choose Install. You can also use a native download below. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
+Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). To install several apps at once, use [StoreWiz](https://batchrouter.github.io/StoreWiz/). Native downloads are also available below. [Installer SHA-256 checksums](https://github.com/BatchRouter/WatchWiz/releases/latest/download/SHA256SUMS)
 
 
 ---
@@ -90,7 +90,7 @@ In builds with DesignWiz 0.9 or later, settings groups have borders by default. 
 - `wwz --help` lists terminal options. `watchwiz` continues to work for existing scripts. With redirected input or output, `wwz` requires a path unless you explicitly request `wwz desktop`. To monitor a relative path named `desktop`, use `wwz -- desktop`.
 - Watch files or directories with the operating system's native backend. Directory watches are recursive by default. Use `--no-recursive` to watch only each directory and its direct entries. An individual file watch survives removal and recreation under the same name while its parent directory stays available.
 - Filter by `--kind` (`create`, `modify`, `remove`, `rename`, `other`) and repeatable `--include` and `--exclude` globs. Globs use `/` as the separator and match paths relative to each watched directory. The root directory itself matches `.` and an individual file matches its basename. At least one included path admits an event. Excluded and out-of-scope paths are omitted. On a paired rename an included endpoint can admit the other in-scope, non-excluded endpoint.
-- Tune duplicate suppression with `--debounce-ms`. The first matching event is emitted immediately. Repeats with the same kind and paths are suppressed for the next 100 ms by default. Set it to `0` to keep duplicate records. Reads and access-only events are ignored.
+- Tune duplicate suppression with `--debounce-ms`. The first matching event is emitted immediately. Repeats with the same kind and paths are suppressed for the next 100 ms by default. A removal resets duplicate suppression for a subsequent creation or modification at the same path, even if `--kind` hides the removal. Set it to `0` to keep duplicate records. Reads and access-only events are ignored.
 - Get human-readable lines by default or newline-delimited JSON with `--json`. Use `--max-events` to count emitted lines after filtering and `--timeout-ms` to bound the time after setup. Standard error carries the readiness line and diagnostics. A missing input path, invalid glob, watcher error, or reported lost events exits with an error. So does removing or renaming a watched folder (for a watched file, the folder that holds it) under a native watch. A folder below it that cannot be read is skipped with a warning.
 - Use `--poll` on mounts where notifications are unreliable, such as some network filesystems and Windows-hosted mounts inside WSL. WatchWiz also falls back to polling if native startup fails. Adjust the polling interval with `--poll-interval-ms` (250 ms by default). Polling compares snapshots, so it can miss changes that are undone between scans or that preserve the observed metadata. Lower intervals increase filesystem I/O.
 
