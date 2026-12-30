@@ -106,7 +106,7 @@
         </article>
         <article class="example">
           <h3>Bound an automation run</h3>
-          <p>Collect at most ten create events in fifteen seconds. Each emitted line is a JSON object.</p>
+          <p>Collect up to ten file or folder creations in fifteen seconds as JSON Lines. A file removed and recreated at the same path counts again, even inside the debounce window.</p>
           <pre tabindex="0"><code>wwz --json --kind create --max-events 10 --timeout-ms 15000 .</code></pre>
         </article>
       </div>
