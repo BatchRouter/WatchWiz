@@ -22,7 +22,7 @@ scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket
 **macOS and Linux · Terminal**
 
 ```sh
-installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://batchrouter.github.io/WatchWiz/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.3.1
+installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' https://batchrouter.github.io/WatchWiz/install.sh) && [ -n "$installer" ] && sh -c "$installer" sh v0.3.2
 ```
 
 <details>
@@ -32,12 +32,12 @@ Download and run the standalone Windows installer from a folder where you can sa
 
 ```powershell
 Invoke-WebRequest 'https://batchrouter.github.io/WatchWiz/install.ps1' -UseBasicParsing -OutFile install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.3.1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.3.2
 ```
 
 The standalone Windows installer creates the WatchWiz Start menu shortcut. Add `%LOCALAPPDATA%\WatchWiz` to `PATH` on Windows or `${XDG_BIN_HOME:-$HOME/.local/bin}` on macOS and Linux to run `wwz` by name. Each archive and installer includes `wwz` and the original `watchwiz` command. Run `wwz --version` to verify the installation. With Rust installed, run `cargo install --locked --path .` from a checkout to install into Cargo's binary directory.
 
-The scripts are also in each release: [install.sh](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/install.sh) and [install.ps1](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/install.ps1).
+The scripts are also in each release: [install.sh](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/install.sh) and [install.ps1](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/install.ps1).
 
 </details>
 
@@ -45,14 +45,14 @@ The scripts are also in each release: [install.sh](https://github.com/BatchRoute
 
 | System | Installer | Without installing |
 | --- | --- | --- |
-| Every system, with [ExeWiz](https://github.com/BatchRouter/ExeWiz) | [WatchWiz-Setup.ewz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/WatchWiz-Setup.ewz) |  |
-| Windows x64 | [Setup](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-windows-x64-setup.exe) | [ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-0.3.1-x86_64-pc-windows-msvc.zip) |
-| Windows ARM64 | [Setup](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-windows-arm64-setup.exe) | [ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-0.3.1-aarch64-pc-windows-msvc.zip) |
-| macOS 11 or later | [Disk image](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-macos-universal.dmg), [Package](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-macos-universal.pkg) | [Apple silicon](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-0.3.1-aarch64-apple-darwin.tar.gz), [Intel](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-0.3.1-x86_64-apple-darwin.tar.gz) |
-| Linux x64 | [DEB](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-linux-x64.deb), [RPM](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-linux-x64.rpm) | [AppImage](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-linux-x64.AppImage), [tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-0.3.1-x86_64-unknown-linux-gnu.tar.gz) |
-| Linux ARM64 | [DEB](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-linux-arm64.deb), [RPM](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-linux-arm64.rpm) | [AppImage](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-linux-arm64.AppImage), [tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/watchwiz-0.3.1-aarch64-unknown-linux-gnu.tar.gz) |
+| Every system, with [ExeWiz](https://github.com/BatchRouter/ExeWiz) | [WatchWiz-Setup.ewz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/WatchWiz-Setup.ewz) |  |
+| Windows x64 | [Setup](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-windows-x64-setup.exe) | [ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-0.3.2-x86_64-pc-windows-msvc.zip) |
+| Windows ARM64 | [Setup](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-windows-arm64-setup.exe) | [ZIP](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-0.3.2-aarch64-pc-windows-msvc.zip) |
+| macOS 11 or later | [Disk image](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-macos-universal.dmg), [Package](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-macos-universal.pkg) | [Apple silicon](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-0.3.2-aarch64-apple-darwin.tar.gz), [Intel](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-0.3.2-x86_64-apple-darwin.tar.gz) |
+| Linux x64 | [DEB](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-linux-x64.deb), [RPM](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-linux-x64.rpm) | [AppImage](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-linux-x64.AppImage), [tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-0.3.2-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64 | [DEB](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-linux-arm64.deb), [RPM](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-linux-arm64.rpm) | [AppImage](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-linux-arm64.AppImage), [tar.gz](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/watchwiz-0.3.2-aarch64-unknown-linux-gnu.tar.gz) |
 
-The Windows setup, DEB and RPM put WatchWiz in the app menu and `wwz` on your `PATH`. On macOS the disk image and the package have the app. The package also puts the commands on your `PATH`, and the archives have the commands only. [SHA256SUMS](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.1/SHA256SUMS) lists the checksum of every file. The programs are not signed by Microsoft or Apple, so your system can warn when you open one. On Linux you need glibc 2.35 or later and OpenGL.
+The Windows setup, DEB and RPM put WatchWiz in the app menu and `wwz` on your `PATH`. On macOS the disk image and the package have the app. The package also puts the commands on your `PATH`, and the archives have the commands only. [SHA256SUMS](https://github.com/BatchRouter/WatchWiz/releases/download/v0.3.2/SHA256SUMS) lists the checksum of every file. The programs are not signed by Microsoft or Apple, so your system can warn when you open one. On Linux you need glibc 2.35 or later and OpenGL.
 
 [Website](https://batchrouter.github.io/WatchWiz/) · [Downloads](https://github.com/BatchRouter/WatchWiz/releases) · [Docs](https://batchrouter.github.io/DocWiz/watchwiz/) · [Contribute](CONTRIBUTING.md)
 
