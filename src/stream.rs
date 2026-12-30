@@ -143,15 +143,12 @@ impl WatchOptions {
             let rename_wait = rename.wait();
             if rename_wait == Some(Duration::ZERO) {
                 let observation = rename.pop().expect("ready observation is buffered");
-                let received_at = observation.instant;
                 let observed_at_ms = observation
                     .time
                     .duration_since(UNIX_EPOCH)
                     .unwrap_or_default()
                     .as_millis();
-                if let Some(change) = filter.apply(observation)
-                    && debounce.allows(&change, received_at, self.debounce)
-                {
+                if let Some(change) = filter.apply(observation, &mut debounce, self.debounce) {
                     emit(Record {
                         change,
                         observed_at_ms,
